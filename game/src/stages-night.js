@@ -137,6 +137,7 @@ function stageBridgeCollapse(game) {
   stubD.stress = 0.88;
   stubB.angle += 0.08;
   game.crewPose = { 'Boss Rivet': 'flinch', 'Gus': 'cheer', 'Mira': 'point', 'Ms. Torque': 'point' };
+  game.crewShift = { Mira: { dx: 0, dy: 26 } };
   game.shotTitle = { text: 'GAP JUMP!', sub: 'ROVER AIRBORNE  ·  BRIDGE DOWN  ·  MID-SPAN GONE', color: '#e8542f' };
   relabel(game, 'Span the gorge', 'Weld the deck', 'Blow the boulder free', 'Score 1,000+ points');
   NIGHT_RIGS[1].stars = 1;

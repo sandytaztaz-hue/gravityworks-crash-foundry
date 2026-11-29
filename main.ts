@@ -5,7 +5,7 @@
 // Run with: node --experimental-strip-types main.ts (Node 22), or via the kit.
 import { buildDossier } from './vendor/makefun-game.ts';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join } from "node:path";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 const rootDir = new URL('.', import.meta.url).pathname;

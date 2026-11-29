@@ -450,8 +450,11 @@ export function drawCrew(ctx, game) {
     if (game.reportShown && c.x > 350 && c.x < 930 && c.y > 170 && c.y < 550) continue;
     const pose = (game.crewPose && game.crewPose[c.name]) || 'idle';
     const isMira = c.name === 'Mira';
+    const sh = (game.crewShift && game.crewShift[c.name]) || null;
+    const px = c.x + (sh ? sh.dx : 0);
+    const py = c.y + (sh ? sh.dy : 0);
     ctx.save();
-    ctx.translate(c.x, c.y);
+    ctx.translate(px, py);
     // cast shadow on the concrete (Mira hangs in her crane cab instead)
     if (!isMira) {
       ctx.fillStyle = 'rgba(29,47,74,0.25)';
@@ -596,11 +599,11 @@ export function drawCrew(ctx, game) {
     const tagText = c.name + ' · ' + c.role;
     const tagW = Math.ceil(ctx.measureText(tagText).width) + 16;
     ctx.fillStyle = '#fff8e6';
-    ctx.fillRect(c.x - tagW / 2, c.y + 14, tagW, 16);
+    ctx.fillRect(px - tagW / 2, py + 14, tagW, 16);
     ctx.strokeStyle = '#1d2f4a'; ctx.lineWidth = 1.5;
-    ctx.strokeRect(c.x - tagW / 2, c.y + 14, tagW, 16);
+    ctx.strokeRect(px - tagW / 2, py + 14, tagW, 16);
     ctx.fillStyle = '#1d2f4a'; ctx.textAlign = 'center';
-    ctx.fillText(tagText, c.x, c.y + 25);
+    ctx.fillText(tagText, px, py + 25);
   }
   // speech bubble for the current speaker
   if (game.bubble && game.bubbleUntil > performance.now()) {
