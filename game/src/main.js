@@ -62,7 +62,7 @@ class Game {
       const line = document.createElement('div');
       line.textContent = who + ': ' + text;
       el.prepend(line);
-      while (el.children.length > 4) el.removeChild(el.lastChild);
+      while (el.children.length > 3) el.removeChild(el.lastChild);
     }
   }
   toggleRun() {

@@ -64,9 +64,8 @@ export function drawBackdrop(ctx, W, H, t) {
     ctx.fillRect(-30, -8, 60, 10);
     ctx.restore();
   }
-  // warning signs
-  drawSign(ctx, 330, 490, 'DANGER', 'FALLING STEEL'); // high on the cliff edge, clear of the shot-2 platforms
-  drawSign(ctx, 700, 560, 'CAUTION', 'HOT RIVETS'); // under the bridge, clear of the rigs panel
+  // warning signs are drawn in renderFrame, AFTER the bodies, so falling
+  // debris can never cover the text (see drawSign calls there)
 }
 
 function drawSign(ctx, x, y, a, b) {
@@ -196,6 +195,9 @@ export function drawBody(ctx, b, heatView) {
 
 export function drawCrew(ctx, game) {
   for (const c of CREW) {
+    // when the WRECK REPORT modal is open, skip any crew member standing
+    // behind it — otherwise their name tag peeks out half-cut at its edge
+    if (game.reportShown && c.x > 350 && c.x < 930 && c.y > 170 && c.y < 550) continue;
     ctx.save();
     ctx.translate(c.x, c.y);
     // body
@@ -223,12 +225,16 @@ export function drawCrew(ctx, game) {
     const sp = CREW.find(c => c.name === game.bubble.who) || CREW[0];
     const w = Math.min(300, 14 + game.bubble.text.length * 5.4);
     // clamp the bubble CENTRE by half its width so the box never leaves the frame
-    const bx = Math.max(w / 2 + 6, Math.min(1280 - w / 2 - 6, sp.x - 10));
+    let bx = Math.max(w / 2 + 6, Math.min(1280 - w / 2 - 6, sp.x - 10));
     const by = sp.y - 118;
+    // keep the bubble clear of the challenges panel (x 982..1270, y 318..590):
+    // shift it left, but keep the tail pointing at the speaker
+    if (by + 46 > 318 && by < 590) bx = Math.min(bx, 970 - w / 2);
+    const tailX = Math.max(bx - w / 2 + 14, Math.min(bx + w / 2 - 14, sp.x));
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
     roundRect(ctx, bx - w / 2, by, w, 34, 8); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(bx - 8, by + 33); ctx.lineTo(bx + 8, by + 33); ctx.lineTo(bx, by + 46); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(tailX - 8, by + 33); ctx.lineTo(tailX + 8, by + 33); ctx.lineTo(tailX, by + 46); ctx.closePath();
     ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#222'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(game.bubble.text, bx, by + 21);
@@ -278,6 +284,10 @@ export function renderFrame(ctx, game) {
     if (b.label === 'ground' || b.label === 'rig-ground' || b.label === 'anchor') continue;
     drawBody(ctx, b, game.heatView);
   }
+  // warning signs last among world art, so debris can never cover the text.
+  // DANGER sits at x 270 (clear of the centred WRECK REPORT panel, x 360..920).
+  drawSign(ctx, 270, 490, 'DANGER', 'FALLING STEEL');
+  drawSign(ctx, 700, 560, 'CAUTION', 'HOT RIVETS'); // under the bridge, clear of the rigs panel
   // ghost preview + rocket trajectory
   if (game.mouse && game.mouse.inside && !game.shotMode) {
     const g = ghostInfo(game, game.mouse.x, game.mouse.y);
@@ -298,7 +308,7 @@ export function renderFrame(ctx, game) {
       ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2;
       ctx.strokeRect(g.x - (g.def.w || g.def.r * 2) / 2 - 4, g.y - (g.def.h || g.def.r * 2) / 2 - 4, (g.def.w || g.def.r * 2) + 8, (g.def.h || g.def.r * 2) + 8);
       ctx.fillStyle = '#ffd166'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText('WELD x' + g.welds, g.x + 24, g.y - 14);
+      ctx.fillText('WELD x' + g.welds, Math.min(g.x + 24, 1180), Math.max(g.y - 14, 168)); // never under the toolbar or off-frame
     }
     if (g.def.id === 'rocket') {
       const fake = { x: g.x, y: g.y, vx: 0, vy: 0, angle: g.angle, mass: 5, data: { thrust: 2600 } };
@@ -317,7 +327,7 @@ export function renderFrame(ctx, game) {
     ctx.fillStyle = 'rgba(91,110,225,0.08)';
     ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = '#5b6ee1'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillText('SLOW-MO x0.35', 14, 92);
+    ctx.fillText('SLOW-MO x0.35', 14, 170); // below the toolbar, never under it
   }
   if (!game.running && !game.shotMode && !game.noPauseBanner) {
     ctx.fillStyle = 'rgba(0,0,0,0.45)';
