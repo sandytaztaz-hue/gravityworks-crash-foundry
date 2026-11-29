@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravityworks: Crash-Test Foundry — Physics Sandbox</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { background: #1a1426; color: #f5f0dc; font-family: 'Trebuchet MS', Verdana, sans-serif; }
+  #app { position: relative; width: 100vw; height: 100vh; }
+  #stage { position: absolute; inset: 0; }
+  #game { display: block; width: 100%; height: 100%; background: #2b1d4e; cursor: crosshair; }
+  header { position: absolute; top: 0; left: 0; right: 0; height: 38px; z-index: 10;
+    display: flex; align-items: center; gap: 14px; padding: 0 12px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.65), rgba(0,0,0,0)); pointer-events: none; }
+  header h1 { font-size: 24px; letter-spacing: 1px; color: #f5c542; text-shadow: 2px 2px 0 #c0392b; }
+  header h1 span { color: #f5f0dc; font-size: 13px; letter-spacing: 2px; }
+  header p { font-size: 12px; color: #e8dcc0; text-shadow: 1px 1px 2px #000; }
+  #controls { position: absolute; top: 42px; left: 10px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; max-width: 640px; }
+  #controls button, #btn-close-report {
+    background: #f5c542; color: #1a1426; border: none; border-radius: 6px;
+    padding: 6px 10px; font-weight: bold; font-size: 12px; cursor: pointer;
+  }
+  #controls button:hover { background: #ffd166; }
+  #controls button.on { background: #e5484d; color: #fff; }
+  #controls button.secondary { background: #5b6ee1; color: #fff; }
+  #hud { position: absolute; top: 42px; right: 10px; display: flex; gap: 6px; z-index: 10; }
+  .hud-box { background: rgba(0,0,0,0.65); border: 1px solid #f5c542; border-radius: 6px; padding: 4px 9px; font-size: 13px; min-width: 76px; }
+  .hud-label { display: block; font-size: 9px; letter-spacing: 2px; color: #f5c542; }
+  .hud-box span:last-child { font-weight: bold; font-size: 16px; }
+  .meter { width: 80px; height: 9px; background: #333; border-radius: 5px; margin-top: 4px; overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4fc3a1, #f5c542, #e5484d); }
+  #bubble-log { position: absolute; top: 108px; right: 10px; width: 270px; z-index: 10; font-size: 12px; }
+  #bubble-log div { background: rgba(0,0,0,0.6); border-left: 3px solid #f5c542; padding: 5px 8px; margin-bottom: 4px; border-radius: 4px; }
+  #toolbar { position: absolute; top: 84px; left: 10px; right: 10px; z-index: 10;
+    display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px;
+    background: rgba(0,0,0,0.5); border-radius: 8px; padding: 5px; }
+  .tool { background: #2b2440; border: 2px solid #4a3d6b; border-radius: 8px; padding: 3px 2px; cursor: pointer; color: #f5f0dc; text-align: center; }
+  .tool:hover { border-color: #f5c542; }
+  .tool.sel { border-color: #f5c542; background: #4a3d1e; box-shadow: 0 0 10px rgba(245,197,66,0.5); }
+  .tool canvas { display: block; margin: 0 auto; width: 34px; height: 34px; }
+  .tname { display: block; font-size: 9px; font-weight: bold; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tcost { font-size: 10px; color: #f5c542; }
+  .tkey { float: right; font-size: 9px; color: #888; background: #1a1426; border-radius: 3px; padding: 0 4px; }
+  #challenges { position: absolute; right: 10px; top: 330px; width: 288px; z-index: 10;
+    background: rgba(36,29,56,0.88); border: 2px solid #4a3d6b; border-radius: 8px; padding: 8px; max-height: 260px; overflow-y: auto; }
+  #challenges h3 { color: #f5c542; font-size: 13px; letter-spacing: 2px; margin-bottom: 6px; }
+  .ch-row { display: flex; justify-content: space-between; gap: 6px; width: 100%; background: #2b2440; color: #f5f0dc; border: 1px solid #4a3d6b; border-radius: 6px; padding: 6px 7px; margin-bottom: 4px; cursor: pointer; font-size: 12px; text-align: left; }
+  .ch-row:hover { border-color: #f5c542; }
+  .ch-stars { color: #f5c542; }
+  .ch-best { color: #888; font-size: 11px; }
+  .ch-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .ch-progress { flex: 1; height: 12px; background: #1a1426; border-radius: 6px; overflow: hidden; }
+  #ch-progress { height: 100%; width: 0%; background: #4fc3a1; }
+  .ch-current { font-size: 11px; color: #cbb98f; margin-top: 6px; line-height: 1.4; }
+  #hint { position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 10; text-align: center;
+    font-size: 12px; color: #e8dcc0; background: rgba(0,0,0,0.55); border-radius: 6px; padding: 6px 10px; }
+  #report { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; background: #241d38; border: 3px solid #f5c542; border-radius: 12px; padding: 22px; z-index: 20; box-shadow: 0 0 60px rgba(0,0,0,0.8); }
+  #report.hidden { display: none; }
+  #report h2 { color: #f5c542; font-size: 26px; margin-bottom: 10px; }
+  .rep-score { font-size: 16px; margin-bottom: 12px; }
+  .rep-score b { font-size: 28px; color: #e5484d; }
+  .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; }
+  .rep-grid b { float: right; color: #f5c542; }
+  .rep-note { margin: 14px 0; font-style: italic; color: #cbb98f; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <div id="report" class="hidden"></div>
+  </div>
+  <header>
+    <h1>GRAVITYWORKS <span>CRASH-TEST FOUNDRY</span></h1>
+    <p>Build machines, vehicles and towers from snap-together parts — then run the sim and break things for score.</p>
+  </header>
+  <div id="controls">
+    <button id="btn-play">⏸ Pause</button>
+    <button id="btn-reset" class="secondary">↺ Reset Yard</button>
+    <button id="btn-demo" class="secondary">🏗 Demo Yard (D)</button>
+    <button id="btn-slowmo">🐢 Slow-Mo (S)</button>
+    <button id="btn-heat">🌡 Heat View (G)</button>
+    <button id="btn-challenge">🎯 Next Rig (C)</button>
+    <button id="btn-report">💥 Wreck Report</button>
+    <button id="btn-mute">🔊 Sound (M)</button>
+  </div>
+  <div id="hud"></div>
+  <div id="bubble-log"></div>
+  <div id="toolbar"></div>
+  <div id="challenges"></div>
+  <div id="hint">Steel Girder — Rigid beam, welds to neighbours · 20 bolts · drag to place, wheel rotates, right-click deletes · Space play/pause · R reset · S slow-mo · D demo · G heat view · C rigs · double-click a wheel for its motor</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
