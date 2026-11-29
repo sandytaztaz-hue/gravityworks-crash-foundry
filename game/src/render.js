@@ -47,6 +47,33 @@ export function drawBackdrop(ctx, W, H, t) {
     for (let y = 400; y < 620; y += 44) ctx.fillRect(sx, y, 98, 6);
     ctx.beginPath(); ctx.moveTo(sx, 380); ctx.lineTo(sx + 98, 640); ctx.lineTo(sx + 90, 640); ctx.lineTo(sx + 8, 380); ctx.fill();
   }
+  // smokestacks with drifting smoke (left yard, behind the crane)
+  ctx.fillStyle = 'rgba(43,29,78,0.5)';
+  ctx.fillRect(60, 240, 26, 360);
+  ctx.fillRect(66, 228, 14, 14);
+  ctx.fillRect(100, 300, 22, 300);
+  ctx.fillStyle = 'rgba(230,220,205,0.20)';
+  for (const [sx, sy, sr] of [[86, 205, 14], [102, 178, 18], [124, 152, 23], [150, 128, 27], [118, 268, 12], [134, 244, 16]]) {
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill();
+  }
+  // container stacks + barrels on the right, behind the rigs panel
+  ctx.fillStyle = 'rgba(43,29,78,0.42)';
+  ctx.fillRect(1010, 520, 120, 40); ctx.fillRect(1030, 480, 100, 40);
+  ctx.fillRect(1160, 540, 60, 60);
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(1150 + i * 26, 585, 11, 0, 7); ctx.fill(); }
+  // hanging chain + hook from the crane jib
+  ctx.strokeStyle = 'rgba(43,29,78,0.6)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(382, 192);
+  for (let y = 192; y < 250; y += 8) { ctx.lineTo(382 + ((y / 8) % 2 ? 3 : -3), y); }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(43,29,78,0.6)';
+  ctx.beginPath(); ctx.arc(382, 262, 7, 0, 7); ctx.fill();
+  // blinking beacons on the crane + stacks (static warm dots read as lights)
+  ctx.fillStyle = '#ff5a3c';
+  ctx.beginPath(); ctx.arc(157, 176, 4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(73, 224, 3, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath(); ctx.arc(410, 176, 3, 0, 7); ctx.fill();
   // ground
   const g = ctx.createLinearGradient(0, 600, 0, H);
   g.addColorStop(0, '#6b5a44'); g.addColorStop(1, '#4a3d2c');
@@ -63,6 +90,17 @@ export function drawBackdrop(ctx, W, H, t) {
     ctx.rotate(0.6);
     ctx.fillRect(-30, -8, 60, 10);
     ctx.restore();
+  }
+  // ground clutter: oil stains, scattered rivets, a reflective puddle
+  ctx.fillStyle = 'rgba(20,16,12,0.35)';
+  ctx.beginPath(); ctx.ellipse(240, 668, 46, 8, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(900, 690, 60, 9, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(1150, 660, 34, 6, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,180,90,0.16)';
+  ctx.beginPath(); ctx.ellipse(470, 680, 70, 10, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c8b98a';
+  for (const [bx, by] of [[180, 640], [205, 652], [640, 648], [668, 636], [1010, 644], [60, 690], [1220, 690]]) {
+    ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, 7); ctx.fill();
   }
   // warning signs are drawn in renderFrame, AFTER the bodies, so falling
   // debris can never cover the text (see drawSign calls there)
@@ -84,20 +122,52 @@ function materialTexture(ctx, b) {
     ctx.beginPath();
     ctx.moveTo(-b.w / 2 + 4, -b.h / 4); ctx.lineTo(b.w / 2 - 4, -b.h / 4);
     ctx.moveTo(-b.w / 2 + 4, b.h / 4); ctx.lineTo(b.w / 2 - 4, b.h / 4);
+    // wavy grain + a knot: wood you can read at a glance
+    ctx.strokeStyle = 'rgba(125,82,34,0.45)';
+    ctx.beginPath();
+    ctx.moveTo(-b.w / 2 + 6, 0);
+    ctx.quadraticCurveTo(0, -3, b.w / 2 - 6, 1);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(90,55,20,0.7)';
+    ctx.beginPath(); ctx.ellipse(-b.w / 4, 0, 4, 2.5, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(90,55,20,0.5)';
+    ctx.beginPath(); ctx.ellipse(-b.w / 4, 0, 7, 4.5, 0, 0, 7); ctx.stroke();
   } else if (b.material === 'steel') {
+    // top light + rust blotches: steel that has worked a shift
     ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(-b.w / 2 + 6, -b.h / 2 + 3); ctx.lineTo(b.w / 2 - 6, -b.h / 2 + 3);
     ctx.stroke();
+    ctx.fillStyle = 'rgba(139,69,19,0.45)';
+    ctx.beginPath(); ctx.ellipse(-b.w / 4, b.h / 4, Math.min(9, b.w / 8), 3, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(b.w / 3, -b.h / 5, Math.min(6, b.w / 10), 2.5, 0, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     for (const rx of [-b.w / 2 + 10, b.w / 2 - 10]) {
       ctx.beginPath(); ctx.arc(rx, 0, 2.5, 0, 7); ctx.fill();
     }
+    // rivet row along the top edge on long girders
+    if (b.w > 80) {
+      ctx.fillStyle = 'rgba(220,225,235,0.8)';
+      for (let x = -b.w / 2 + 16; x < b.w / 2 - 8; x += 22) {
+        ctx.beginPath(); ctx.arc(x, -b.h / 2 + 5, 1.8, 0, 7); ctx.fill();
+      }
+    }
   } else if (b.material === 'glass') {
     ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-b.w / 3, b.h / 2 - 2); ctx.lineTo(b.w / 4, -b.h / 2 + 2); ctx.stroke();
+  } else if (b.material === 'ground' || b.material === 'concrete') {
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    for (const [cx, cy] of [[-b.w / 4, -4], [b.w / 5, 3], [0, -5], [-b.w / 6, 5]]) {
+      ctx.beginPath(); ctx.arc(cx, cy, 2, 0, 7); ctx.fill();
+    }
   }
+  // top light / bottom shade on every box: flat fills become solid objects
+  const shade = ctx.createLinearGradient(0, -b.h / 2, 0, b.h / 2);
+  shade.addColorStop(0, 'rgba(255,255,255,0.14)');
+  shade.addColorStop(0.5, 'rgba(255,255,255,0)');
+  shade.addColorStop(1, 'rgba(0,0,0,0.22)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
 }
 
 export function drawBody(ctx, b, heatView) {
@@ -182,6 +252,27 @@ export function drawBody(ctx, b, heatView) {
     ctx.beginPath(); ctx.arc(b.x, b.y, (b.kind === 'circle' ? b.r : Math.max(b.w, b.h) / 2) + 6, 0, 7); ctx.fill();
     ctx.restore();
   }
+  // STRAIN, always visible: a part under load glows amber at its edges and
+  // shows jagged stress cracks before it snaps — the wreck you can see coming
+  if (!b.fixed && b.stress > 0.45 && b.kind !== 'circle') {
+    ctx.save();
+    ctx.translate(b.x, b.y); ctx.rotate(b.angle);
+    ctx.globalAlpha = (b.stress - 0.45) * 0.9;
+    ctx.strokeStyle = '#ff5a1e'; ctx.lineWidth = 2;
+    ctx.strokeRect(-b.w / 2 + 1, -b.h / 2 + 1, b.w - 2, b.h - 2);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(20,8,4,0.85)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-b.w / 4, -b.h / 2 + 2);
+    ctx.lineTo(-b.w / 8, 0); ctx.lineTo(b.w / 8, -2); ctx.lineTo(b.w / 4, b.h / 2 - 2);
+    ctx.stroke();
+    if (b.stress > 0.7) {
+      ctx.beginPath();
+      ctx.moveTo(b.w / 3, -b.h / 2 + 2); ctx.lineTo(b.w / 6, 2); ctx.lineTo(b.w / 2 - 4, b.h / 2 - 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   // damage cracks
   if (b.hp < b.maxHp * 0.6 && !b.fixed) {
     ctx.save();
@@ -198,8 +289,32 @@ export function drawCrew(ctx, game) {
     // when the WRECK REPORT modal is open, skip any crew member standing
     // behind it — otherwise their name tag peeks out half-cut at its edge
     if (game.reportShown && c.x > 350 && c.x < 930 && c.y > 170 && c.y < 550) continue;
+    const pose = (game.crewPose && game.crewPose[c.name]) || 'idle';
     ctx.save();
     ctx.translate(c.x, c.y);
+    // ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath(); ctx.ellipse(0, 11, 16, 4, 0, 0, 7); ctx.fill();
+    // arms FIRST (behind the torso): the pose reads the reaction —
+    // cheer = both arms up, flinch = hands over the hard hat,
+    // point = one arm out toward the action, idle = arms down
+    ctx.strokeStyle = c.color; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (pose === 'cheer') {
+      ctx.moveTo(-10, -20); ctx.lineTo(-19, -44);
+      ctx.moveTo(10, -20); ctx.lineTo(19, -44);
+    } else if (pose === 'flinch') {
+      ctx.moveTo(-10, -20); ctx.lineTo(-7, -46);
+      ctx.moveTo(10, -20); ctx.lineTo(7, -46);
+    } else if (pose === 'point') {
+      const dir = c.x < 640 ? 1 : -1;
+      ctx.moveTo(dir * 10, -20); ctx.lineTo(dir * 28, -24);
+      ctx.moveTo(-dir * 10, -20); ctx.lineTo(-dir * 13, -6);
+    } else {
+      ctx.moveTo(-10, -20); ctx.lineTo(-13, -4);
+      ctx.moveTo(10, -20); ctx.lineTo(13, -4);
+    }
+    ctx.stroke();
     // body
     ctx.fillStyle = c.color;
     ctx.fillRect(-11, -26, 22, 26);
@@ -322,6 +437,24 @@ export function renderFrame(ctx, game) {
   drawCrew(ctx, game);
   game.effects.draw(ctx);
   ctx.restore();
+  // impact title moment (?shot= scenes): the Turkey-style big readable
+  // title across the top-centre, clear of the toolbar and the rigs panel
+  if (game.shotTitle) {
+    const t = game.shotTitle;
+    ctx.textAlign = 'center';
+    ctx.font = '900 44px sans-serif';
+    ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(20,8,4,0.9)';
+    ctx.strokeText(t.text, 640, 208);
+    ctx.fillStyle = t.color || '#ffd166';
+    ctx.fillText(t.text, 640, 208);
+    if (t.sub) {
+      ctx.font = 'bold 17px sans-serif';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(20,8,4,0.9)';
+      ctx.strokeText(t.sub, 640, 236);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(t.sub, 640, 236);
+    }
+  }
   // slow-mo vignette + paused banner
   if (game.slowMo) {
     ctx.fillStyle = 'rgba(91,110,225,0.08)';

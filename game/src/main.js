@@ -366,6 +366,27 @@ class Game {
       // rocket car mid-flight: lift the chassis
       for (const b of w.bodies) if (b.data && b.data.roverWheel) { b.vy = -260; }
       runSteps(26);
+      // R2 — the wreck, frozen at its loudest second: dust hanging over the
+      // yard, smoke columns over the tower and the blast site, sparks off
+      // the wrecking ball, debris chips still in the air, crew reacting.
+      this.effects.dust(620, 600, 14);
+      this.effects.dust(300, 620, 12);
+      this.effects.dust(880, 600, 8);
+      this.effects.smoke(620, 470, 10);
+      this.effects.smoke(300, 580, 8);
+      this.effects.smoke(880, 520, 6);
+      this.effects.sparks(660, 540, 14);
+      this.effects.sparks(300, 600, 10);
+      this.effects.debrisBurst(620, 520, 16);
+      this.effects.debrisBurst(760, 560, 10);
+      // loose wreckage scattered across the yard floor
+      const wreck = [[520, 636, 0.5], [560, 644, -0.3], [740, 640, 0.9], [950, 638, -0.6], [1010, 646, 0.2]];
+      for (const [wx, wy, wa] of wreck) {
+        const d = new Body({ kind: 'box', x: wx, y: wy, w: 70, h: 12, material: 'wood', color: '#b07a3e', mass: 2, label: 'rig' });
+        d.angle = wa; d.hp = 5000; d.maxHp = 5000; w.add(d);
+      }
+      this.crewPose = { 'Boss Rivet': 'cheer', 'Gus': 'cheer', 'Ms. Torque': 'flinch', 'Mira': 'point' };
+      this.shotTitle = { text: 'WRECK!', sub: 'CHAIN REACTION x3  ·  +4200', color: '#ff5a3c' };
       this.say('Full yard, full chaos — welcome to Gravityworks.', 'Boss Rivet');
       this.stats.broken = 14; this.stats.explosions = 3; this.stats.maxAirtime = 2.4; this.stats.biggestBlast = 180; this.stats.topples = 7;
       this.chaos = 82;
@@ -407,6 +428,22 @@ class Game {
       rw1.data.motor = 2.2; rw2.data.motor = 2.2;
       rover.vx = 120;
       runSteps(40);
+      // R2 — the bridge at its breaking second: the centre weld is
+      // over-stressed (amber edges + cracks on the two middle planks),
+      // sparks spit from the joint, a snapped plank already lies in the
+      // gorge below, dust puffs where the deck meets the cliffs.
+      bridgePlanks[2].stress = 0.95; bridgePlanks[3].stress = 0.9;
+      bridgePlanks[2].angle += 0.1; bridgePlanks[3].angle -= 0.1;
+      rover.angle = 0.16;
+      const fallen = spawnPart(w, 'plank', 640, 636, 0.7);
+      fallen.hp = 5000; fallen.maxHp = 5000;
+      this.effects.sparks(640, 528, 12);
+      this.effects.dust(640, 540, 10);
+      this.effects.dust(400, 545, 6);
+      this.effects.dust(915, 545, 6);
+      this.effects.smoke(640, 500, 4);
+      this.crewPose = { 'Ms. Torque': 'point', 'Boss Rivet': 'flinch', 'Gus': 'point', 'Mira': 'idle' };
+      this.shotTitle = { text: 'HOLD… HOLD…', sub: 'BRIDGE UNDER LOAD  ·  BOULDER 480 kg', color: '#ffd166' };
       this.say('The bridge is holding... mostly. Hold your breath.', 'Ms. Torque');
       this.chaos = 46;
     } else if (n === 3) {
@@ -423,6 +460,25 @@ class Game {
       spawnPart(w, 'tnt', 560, 624, 0);
       spawnPart(w, 'balloon', 700, 480, 0);
       spawnPart(w, 'spring', 380, 620, 0);
+      // R2 — a machine mid-build: the crane jib swings a girder in on a
+      // rope, a balloon lifts a plank toward the frame, staged parts wait
+      // on the floor (conveyor, fan, TNT), weld sparks spit at the ghost.
+      const jib = spawnPart(w, 'girder', 540, 260, 0.08);
+      jib.hp = 5000; jib.maxHp = 5000;
+      const hung = spawnPart(w, 'girder', 540, 345, 0.1);
+      hung.hp = 5000; hung.maxHp = 5000;
+      w.addJoint(new Joint('rope', jib, hung, { ax: 0, ay: 6, bx: 0, by: -6, rest: 75, stiffness: 0.6, breakAt: 999 }));
+      const liftPlank = spawnPart(w, 'plank', 760, 560, 0.1);
+      liftPlank.hp = 5000; liftPlank.maxHp = 5000;
+      const liftBalloon = spawnPart(w, 'balloon', 760, 470, 0);
+      w.addJoint(new Joint('rope', liftPlank, liftBalloon, { ax: 0, ay: -6, bx: 0, by: 10, rest: 70, stiffness: 0.5, breakAt: 999 }));
+      spawnPart(w, 'conveyor', 880, 640, 0);
+      spawnPart(w, 'fan', 980, 620, -Math.PI / 2);
+      this.effects.sparks(620, 330, 10);
+      this.effects.weldFlash(620, 330);
+      this.effects.dust(420, 620, 4);
+      this.crewPose = { 'Gus': 'point', 'Mira': 'point', 'Boss Rivet': 'idle', 'Ms. Torque': 'idle' };
+      this.shotTitle = { text: 'BUILD IT RIGHT', sub: 'GHOST PREVIEW  ·  WELD x2  ·  SNAP TO GRID', color: '#7dd8ff' };
       this.toolbar.select('girder');
       this.toolbar.angle = 0.35;
       this.mouse = { x: 620, y: 330, inside: true, down: false };
@@ -448,6 +504,28 @@ class Game {
       ball.hp = 5000; ball.maxHp = 5000;
       ball.vx = 480;
       runSteps(70);
+      // R2 — the aftermath, denser: wreckage strewn across the whole yard
+      // floor on BOTH sides of the report, smoke columns rising, a toppled
+      // scaffold beam, dust still settling, crew cheering the disaster.
+      const debris = [
+        [140, 640, 0.6, 'wood', '#b07a3e', 90], [220, 648, -0.4, 'steel', '#8d9aa8', 100],
+        [300, 636, 0.9, 'wood', '#b07a3e', 80], [1000, 642, -0.7, 'steel', '#8d9aa8', 110],
+        [1090, 650, 0.4, 'wood', '#b07a3e', 90], [1180, 638, -0.5, 'steel', '#8d9aa8', 80],
+        [60, 652, 0.2, 'wood', '#b07a3e', 70],
+      ];
+      for (const [dx, dy, da, mat, col, dw] of debris) {
+        const d = new Body({ kind: 'box', x: dx, y: dy, w: dw, h: 14, material: mat, color: col, mass: 2, label: 'rig' });
+        d.angle = da; d.hp = 5000; d.maxHp = 5000; w.add(d);
+      }
+      const beam = spawnPart(w, 'girder', 180, 570, 1.1);
+      beam.hp = 5000; beam.maxHp = 5000;
+      this.effects.smoke(980, 560, 9);
+      this.effects.smoke(240, 580, 8);
+      this.effects.dust(1090, 630, 10);
+      this.effects.dust(220, 630, 8);
+      this.effects.sparks(1000, 600, 8);
+      this.effects.debrisBurst(300, 600, 8);
+      this.crewPose = { 'Gus': 'cheer', 'Boss Rivet': 'cheer', 'Ms. Torque': 'point', 'Mira': 'cheer' };
       this.stats.broken = 17; this.stats.explosions = 2; this.stats.maxAirtime = 3.1;
       this.stats.biggestBlast = 180; this.stats.topples = 9; this.stats.challengeStars = 6;
       this.stats.placed = 42;

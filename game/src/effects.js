@@ -66,6 +66,43 @@ export class Effects {
   deletePuff(x, y) { this.spawn(x, y, 10, '#9aa5b1', 90, 3); }
   weldFlash(x, y) { this.spawn(x, y, 6, '#ffd166', 40, 2); this.tone(880, 0.06, 'triangle', 0.06); }
   dust(x, y, n = 6) { this.spawn(x, y, n, '#b8a888', 50, 3); }
+  // slow grey smoke that rises and fattens — the aftermath of a wreck
+  smoke(x, y, n = 8) {
+    for (let i = 0; i < n; i++) {
+      this.particles.push({
+        x: x + (this.rng() - 0.5) * 60, y: y + (this.rng() - 0.5) * 16,
+        vx: (this.rng() - 0.5) * 14, vy: -14 - this.rng() * 22,
+        life: 3.5 + this.rng() * 2, maxLife: 5.5, size: 9 + this.rng() * 12,
+        color: '#8a8378', kind: 'smoke', grav: -30, rot: 0, vr: 0,
+      });
+    }
+  }
+  // bright weld/impact sparks: fast streaks with gravity
+  sparks(x, y, n = 10) {
+    for (let i = 0; i < n; i++) {
+      const a = this.rng() * Math.PI * 2;
+      const s = 140 + this.rng() * 260;
+      this.particles.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60,
+        life: 0.7 + this.rng() * 0.7, maxLife: 1.4, size: 2 + this.rng() * 2,
+        color: this.rng() < 0.6 ? '#ffd166' : '#ff8c1a', kind: 'spark', grav: 420, rot: a, vr: 0,
+      });
+    }
+  }
+  // tumbling debris chips: small rotating rects in material colours
+  debrisBurst(x, y, n = 12) {
+    const cols = ['#8d9aa8', '#b07a3e', '#6b6f78', '#c0392b', '#5a5148'];
+    for (let i = 0; i < n; i++) {
+      const a = this.rng() * Math.PI * 2;
+      const s = 90 + this.rng() * 260;
+      this.particles.push({
+        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 140,
+        life: 1.6 + this.rng() * 1.2, maxLife: 2.8, size: 3 + this.rng() * 5,
+        color: cols[Math.floor(this.rng() * cols.length)], kind: 'debris', grav: 520,
+        rot: this.rng() * 6.28, vr: (this.rng() - 0.5) * 14,
+      });
+    }
+  }
   explosion(x, y) {
     this.spawn(x, y, 26, '#ff9f1c', 260, 4);
     this.spawn(x, y, 18, '#e5484d', 200, 4);
@@ -80,7 +117,7 @@ export class Effects {
       this.particles.push({
         x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40,
         life: life * (0.5 + this.rng()), maxLife: life,
-        size: 2 + this.rng() * 4, color,
+        size: 2 + this.rng() * 4, color, kind: 'puff', grav: 300, rot: 0, vr: 0,
       });
     }
     if (this.particles.length > 600) this.particles.splice(0, this.particles.length - 600);
@@ -88,7 +125,9 @@ export class Effects {
   update(dt) {
     for (const p of this.particles) {
       p.x += p.vx * dt; p.y += p.vy * dt;
-      p.vy += 300 * dt; p.vx *= 0.98;
+      p.vy += (p.grav ?? 300) * dt; p.vx *= 0.98;
+      p.rot += (p.vr || 0) * dt;
+      if (p.kind === 'smoke') p.size += dt * 9; // smoke fattens as it rises
       p.life -= dt;
     }
     this.particles = this.particles.filter(p => p.life > 0);
@@ -98,9 +137,27 @@ export class Effects {
   }
   draw(ctx) {
     for (const p of this.particles) {
-      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      const a = Math.max(0, p.life / p.maxLife);
+      if (p.kind === 'smoke') {
+        ctx.globalAlpha = a * 0.34;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 7); ctx.fill();
+      } else if (p.kind === 'spark') {
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = p.color; ctx.lineWidth = p.size * 0.8;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); ctx.stroke();
+      } else if (p.kind === 'debris') {
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        ctx.restore();
+      } else {
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      }
     }
     ctx.globalAlpha = 1;
     if (this.flash > 0) {
