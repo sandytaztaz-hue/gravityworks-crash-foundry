@@ -7,63 +7,100 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; overflow: hidden; }
-  body { background: #1a1426; color: #f5f0dc; font-family: 'Trebuchet MS', Verdana, sans-serif; }
+  body { background: #fdf6e3; color: #1d2f4a; font-family: 'Trebuchet MS', Verdana, sans-serif; }
   #app { position: relative; width: 100vw; height: 100vh; }
   #stage { position: absolute; inset: 0; }
-  #game { display: block; width: 100%; height: 100%; background: #2b1d4e; cursor: crosshair; }
+  #game { display: block; width: 100%; height: 100%; background: #bfe3f2; cursor: crosshair; }
   header { position: absolute; top: 0; left: 0; right: 0; height: 38px; z-index: 10;
     display: flex; align-items: center; gap: 14px; padding: 0 12px;
-    background: linear-gradient(180deg, rgba(0,0,0,0.65), rgba(0,0,0,0)); pointer-events: none; }
-  header h1 { font-size: 24px; letter-spacing: 1px; color: #f5c542; text-shadow: 2px 2px 0 #c0392b; }
-  header h1 span { color: #f5f0dc; font-size: 13px; letter-spacing: 2px; }
-  header p { font-size: 12px; color: #e8dcc0; text-shadow: 1px 1px 2px #000; }
-  #controls { position: absolute; top: 42px; left: 10px; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; max-width: 640px; }
+    background: #fff8e6; border-bottom: 3px solid #1d2f4a; pointer-events: none; }
+  header h1 { font-size: 24px; letter-spacing: 1px; color: #d0342c; text-shadow: 2px 2px 0 #1d2f4a; }
+  header h1 span { color: #1d2f4a; font-size: 13px; letter-spacing: 2px; text-shadow: none; }
+  header p { font-size: 12px; color: #1d2f4a; }
+  #controls { position: absolute; top: 44px; left: 10px; z-index: 10; display: flex; gap: 5px; flex-wrap: wrap; max-width: 480px; }
   #controls button, #btn-close-report {
-    background: #f5c542; color: #1a1426; border: none; border-radius: 6px;
-    padding: 6px 10px; font-weight: bold; font-size: 12px; cursor: pointer;
+    background: #f7c948; color: #1d2f4a; border: 2px solid #1d2f4a; border-radius: 6px;
+    padding: 5px 8px; font-weight: bold; font-size: 11.5px; cursor: pointer;
   }
-  #controls button:hover { background: #ffd166; }
-  #controls button.on { background: #e5484d; color: #fff; }
-  #controls button.secondary { background: #5b6ee1; color: #fff; }
-  #hud { position: absolute; top: 42px; right: 10px; display: flex; gap: 6px; z-index: 10; }
-  .hud-box { background: rgba(0,0,0,0.65); border: 1px solid #f5c542; border-radius: 6px; padding: 4px 9px; font-size: 13px; min-width: 76px; }
-  .hud-label { display: block; font-size: 9px; letter-spacing: 2px; color: #f5c542; }
-  .hud-box span:last-child { font-weight: bold; font-size: 16px; }
-  .meter { width: 80px; height: 9px; background: #333; border-radius: 5px; margin-top: 4px; overflow: hidden; }
-  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4fc3a1, #f5c542, #e5484d); }
-  #bubble-log { position: absolute; top: 160px; right: 10px; width: 270px; z-index: 10; font-size: 12px; }
-  #bubble-log div { background: rgba(0,0,0,0.6); border-left: 3px solid #f5c542; padding: 5px 8px; margin-bottom: 4px; border-radius: 4px; }
+  #controls button:hover { background: #ffd95e; }
+  #controls button.on { background: #d0342c; color: #fff; }
+  #controls button.secondary { background: #1d2f4a; color: #fff8e6; }
+  #controls button.danger { background: #d0342c; color: #fff; }
+  #hud { position: absolute; top: 44px; right: 10px; display: flex; gap: 6px; z-index: 10; }
+  .hud-box { background: #fff8e6; border: 2px solid #1d2f4a; border-radius: 6px; padding: 3px 7px; font-size: 13px; min-width: 66px; box-shadow: 2px 2px 0 rgba(29,47,74,0.25); }
+  .hud-label { display: block; font-size: 9px; letter-spacing: 2px; color: #8a6d00; font-weight: bold; }
+  .hud-box span:last-child { font-weight: bold; font-size: 15px; color: #1d2f4a; }
+  .meter { width: 64px; height: 9px; background: #e8dfc8; border: 1px solid #1d2f4a; border-radius: 5px; margin-top: 4px; overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1f9d7a, #f7c948, #d0342c); }
+  /* top-centre stage progress: BUILD -> TEST -> WRECK */
+  #progress { position: absolute; top: 44px; left: 50%; transform: translateX(-50%); width: 250px; z-index: 10;
+    background: #fff8e6; border: 2px solid #1d2f4a; border-radius: 8px; padding: 4px 10px 5px; box-shadow: 2px 2px 0 rgba(29,47,74,0.25); }
+  #progress .stages { display: flex; justify-content: space-between; font-size: 10px; font-weight: bold; letter-spacing: 1px; color: #1d2f4a; }
+  #progress .stages .done { color: #1f9d7a; }
+  #progress .stages .now { color: #d0342c; }
+  #progress .bar { height: 8px; background: #e8dfc8; border: 1px solid #1d2f4a; border-radius: 4px; margin-top: 3px; overflow: hidden; }
+  #progress .bar i { display: block; height: 100%; width: 55%; background: #f7c948; }
+  #progress .p-label { font-size: 10px; color: #5a6b80; text-align: center; margin-top: 2px; }
+  /* left objective checklist */
+  #objectives { position: absolute; left: 10px; top: 156px; width: 208px; z-index: 10;
+    background: #fff8e6; border: 2px solid #1d2f4a; border-radius: 8px; padding: 7px 9px; box-shadow: 2px 2px 0 rgba(29,47,74,0.25); }
+  #objectives h3, #crew-panel h3 { color: #1d2f4a; font-size: 12px; letter-spacing: 1px; margin-bottom: 5px; border-bottom: 2px solid #f7c948; padding-bottom: 3px; }
+  #objectives h3 b { color: #d0342c; }
+  .obj { display: flex; gap: 6px; align-items: flex-start; font-size: 11.5px; color: #1d2f4a; padding: 3px 0; line-height: 1.25; }
+  .obj .tick { flex: 0 0 16px; width: 16px; height: 16px; border: 2px solid #1d2f4a; border-radius: 50%; text-align: center; font-size: 11px; line-height: 14px; background: #fff; color: #fff; }
+  .obj.done .tick { background: #1f9d7a; border-color: #1f9d7a; }
+  .obj.done { color: #5a6b80; text-decoration: line-through; }
+  .obj .pts { margin-left: auto; font-weight: bold; color: #8a6d00; white-space: nowrap; }
+  .obj-sub { font-size: 10.5px; color: #5a6b80; margin-top: 4px; }
+  /* right crew mood panel */
+  #crew-panel { position: absolute; right: 10px; top: 156px; width: 232px; z-index: 10;
+    background: #fff8e6; border: 2px solid #1d2f4a; border-radius: 8px; padding: 7px 9px; box-shadow: 2px 2px 0 rgba(29,47,74,0.25); }
+  .crew-row { display: flex; gap: 7px; align-items: center; padding: 3px 0; border-bottom: 1px solid #e8dfc8; }
+  .crew-row:last-child { border-bottom: none; }
+  .crew-dot { flex: 0 0 12px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #1d2f4a; }
+  .crew-row b { font-size: 11.5px; color: #1d2f4a; }
+  .crew-row .role { font-size: 9.5px; color: #5a6b80; }
+  .crew-state { margin-left: auto; font-size: 10px; font-weight: bold; color: #d0342c; text-align: right; }
+  #bubble-log { position: absolute; top: 330px; left: 10px; width: 240px; z-index: 10; font-size: 12px; }
+  #bubble-log div { background: #fff8e6; color: #1d2f4a; border: 2px solid #1d2f4a; border-left: 5px solid #f7c948; padding: 5px 8px; margin-bottom: 4px; border-radius: 4px; }
   #toolbar { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); width: 1240px; z-index: 10;
     display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px;
-    background: rgba(0,0,0,0.5); border-radius: 8px; padding: 4px; }
-  .tool { position: relative; background: #2b2440; border: 2px solid #4a3d6b; border-radius: 8px; padding: 2px 2px; cursor: pointer; color: #f5f0dc; text-align: center; min-width: 0; overflow: hidden; }
-  .tool:hover { border-color: #f5c542; }
-  .tool.sel { border-color: #f5c542; background: #4a3d1e; box-shadow: 0 0 10px rgba(245,197,66,0.5); }
+    background: #fff8e6; border: 2px solid #1d2f4a; border-radius: 8px; padding: 4px; box-shadow: 2px 2px 0 rgba(29,47,74,0.25); }
+  .tool { position: relative; background: #fff; border: 2px solid #9aa8b8; border-radius: 8px; padding: 2px 2px; cursor: pointer; color: #1d2f4a; text-align: center; min-width: 0; overflow: hidden; }
+  .tool:hover { border-color: #d0342c; }
+  .tool.sel { border-color: #d0342c; background: #fde9a8; box-shadow: 0 0 0 2px #f7c948; }
   .tool canvas { display: block; margin: 0 auto; width: 30px; height: 30px; }
   .tname { display: block; font-size: 9px; font-weight: bold; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tcost { font-size: 10px; color: #f5c542; }
-  .tkey { position: absolute; top: 2px; right: 3px; font-size: 9px; color: #888; background: #1a1426; border-radius: 3px; padding: 0 4px; }
-  #challenges { position: absolute; right: 10px; top: 318px; width: 288px; z-index: 10;
-    background: rgba(36,29,56,0.88); border: 2px solid #4a3d6b; border-radius: 8px; padding: 8px; max-height: 272px; overflow-y: auto; }
-  #challenges h3 { color: #f5c542; font-size: 13px; letter-spacing: 2px; margin-bottom: 4px; }
-  .ch-row { display: flex; justify-content: space-between; gap: 6px; width: 100%; background: #2b2440; color: #f5f0dc; border: 1px solid #4a3d6b; border-radius: 6px; padding: 5px 7px; margin-bottom: 3px; cursor: pointer; font-size: 12px; text-align: left; }
-  .ch-row:hover { border-color: #f5c542; }
-  .ch-stars { color: #f5c542; }
-  .ch-best { color: #888; font-size: 11px; }
+  .tcost { font-size: 10px; color: #8a6d00; font-weight: bold; }
+  .tkey { position: absolute; top: 2px; right: 3px; font-size: 9px; color: #fff8e6; background: #1d2f4a; border-radius: 3px; padding: 0 4px; }
+  #challenges { position: absolute; right: 10px; top: 352px; width: 288px; z-index: 10;
+    background: #fff8e6; border: 2px solid #1d2f4a; border-radius: 8px; padding: 8px; max-height: 230px; overflow-y: auto; box-shadow: 2px 2px 0 rgba(29,47,74,0.25); }
+  #challenges h3 { color: #1d2f4a; font-size: 13px; letter-spacing: 2px; margin-bottom: 4px; }
+  .ch-row { display: flex; justify-content: space-between; gap: 6px; width: 100%; background: #fff; color: #1d2f4a; border: 2px solid #9aa8b8; border-radius: 6px; padding: 5px 7px; margin-bottom: 3px; cursor: pointer; font-size: 12px; text-align: left; }
+  .ch-row:hover { border-color: #d0342c; }
+  .ch-stars { color: #d9a400; }
+  .ch-best { color: #5a6b80; font-size: 11px; }
   .ch-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-  .ch-progress { flex: 1; height: 12px; background: #1a1426; border-radius: 6px; overflow: hidden; }
-  #ch-progress { height: 100%; width: 0%; background: #4fc3a1; }
-  .ch-current { font-size: 11px; color: #cbb98f; margin-top: 4px; line-height: 1.35; }
+  .ch-progress { flex: 1; height: 12px; background: #e8dfc8; border: 1px solid #1d2f4a; border-radius: 6px; overflow: hidden; }
+  #ch-progress { height: 100%; width: 0%; background: #1f9d7a; }
+  .ch-current { font-size: 11px; color: #5a6b80; margin-top: 4px; line-height: 1.35; }
+  /* bottom controls bar: every key labelled, hint text in the middle */
   #hint { position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 10; text-align: center;
-    font-size: 12px; color: #e8dcc0; background: rgba(0,0,0,0.55); border-radius: 6px; padding: 6px 10px; }
-  #report { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; background: #241d38; border: 3px solid #f5c542; border-radius: 12px; padding: 22px; z-index: 20; box-shadow: 0 0 60px rgba(0,0,0,0.8); }
+    font-size: 12px; color: #fff8e6; background: #1d2f4a; border: 2px solid #0f1c2e; border-radius: 8px; padding: 6px 10px;
+    display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: nowrap; }
+  #hint .key { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; font-size: 11px; }
+  #hint .key kbd { background: #f7c948; color: #1d2f4a; border: 1px solid #0f1c2e; border-radius: 4px; padding: 1px 6px; font-weight: bold; font-family: inherit; }
+  #hint .mini-btn { background: #f7c948; color: #1d2f4a; border: 2px solid #0f1c2e; border-radius: 6px; padding: 2px 8px; font-weight: bold; font-size: 11px; cursor: pointer; font-family: inherit; }
+  #hint .mini-btn.danger { background: #d0342c; color: #fff; }
+  #hint-text { color: #ffe9a8; }
+  #report { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; background: #fff8e6; border: 3px solid #1d2f4a; border-radius: 12px; padding: 22px; z-index: 20; box-shadow: 0 0 60px rgba(29,47,74,0.5); }
   #report.hidden { display: none; }
-  #report h2 { color: #f5c542; font-size: 26px; margin-bottom: 10px; }
-  .rep-score { font-size: 16px; margin-bottom: 12px; }
-  .rep-score b { font-size: 28px; color: #e5484d; }
-  .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; }
-  .rep-grid b { float: right; color: #f5c542; }
-  .rep-note { margin: 14px 0; font-style: italic; color: #cbb98f; }
+  #report h2 { color: #d0342c; font-size: 26px; margin-bottom: 10px; }
+  .rep-score { font-size: 16px; margin-bottom: 12px; color: #1d2f4a; }
+  .rep-score b { font-size: 28px; color: #d0342c; }
+  .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 14px; color: #1d2f4a; }
+  .rep-grid b { float: right; color: #8a6d00; }
+  .rep-note { margin: 14px 0; font-style: italic; color: #5a6b80; }
 </style>
 </head>
 <body>
@@ -78,19 +115,37 @@
   </header>
   <div id="controls">
     <button id="btn-play">⏸ Pause</button>
-    <button id="btn-reset" class="secondary">↺ Reset Yard</button>
-    <button id="btn-demo" class="secondary">🏗 Demo Yard (D)</button>
+    <button id="btn-reset" class="secondary">↺ Reset</button>
+    <button id="btn-demo" class="secondary">🏗 Demo (D)</button>
     <button id="btn-slowmo">🐢 Slow-Mo (S)</button>
-    <button id="btn-heat">🌡 Heat View (G)</button>
-    <button id="btn-challenge">🎯 Next Rig (C)</button>
-    <button id="btn-report">💥 Wreck Report</button>
-    <button id="btn-mute">🔊 Sound (M)</button>
+    <button id="btn-heat">🌡 Heat (G)</button>
+    <button id="btn-challenge">🎯 Rig (C)</button>
+  </div>
+  <div id="progress">
+    <div class="stages"><span class="done">✓ BUILD</span><span class="now">▶ TEST</span><span>○ WRECK</span></div>
+    <div class="bar"><i id="progress-fill"></i></div>
+    <div class="p-label" id="progress-label">Shift 1 · build phase</div>
   </div>
   <div id="hud"></div>
+  <div id="objectives">
+    <h3>SHIFT CHECKLIST <b>2/4</b></h3>
+    <div class="obj" id="obj-tower"><span class="tick">✓</span>Raise a 5-part tower<span class="pts">+250</span></div>
+    <div class="obj" id="obj-snap"><span class="tick">✓</span>Snap your first joint<span class="pts">+100</span></div>
+    <div class="obj" id="obj-boom"><span class="tick">✓</span>Set off a TNT chain<span class="pts">+400</span></div>
+    <div class="obj" id="obj-score"><span class="tick">✓</span>Score 1,000+ points<span class="pts">+500</span></div>
+    <div class="obj-sub">Wreck parts to earn bolts · bolts buy bigger chaos.</div>
+  </div>
+  <div id="crew-panel">
+    <h3>CREW · ON THE YARD</h3>
+    <div class="crew-row"><span class="crew-dot" style="background:#f7c948"></span><div><b>Boss Rivet</b><div class="role">Foreman · running the shift</div></div><span class="crew-state" id="mood-boss">CHEERING</span></div>
+    <div class="crew-row"><span class="crew-dot" style="background:#1f9d7a"></span><div><b>Gus</b><div class="role">Riveter · hammer in hand</div></div><span class="crew-state" id="mood-gus">SWINGING</span></div>
+    <div class="crew-row"><span class="crew-dot" style="background:#d0342c"></span><div><b>Mira</b><div class="role">Crane operator · in the cab</div></div><span class="crew-state" id="mood-mira">LIFTING</span></div>
+    <div class="crew-row"><span class="crew-dot" style="background:#2f4a8f"></span><div><b>Ms. Torque</b><div class="role">Inspector · clipboard out</div></div><span class="crew-state" id="mood-torque">WATCHING</span></div>
+  </div>
   <div id="bubble-log"></div>
   <div id="toolbar"></div>
   <div id="challenges"></div>
-  <div id="hint">Steel Girder — Rigid beam, welds to neighbours · 20 bolts · drag to place, wheel rotates, right-click deletes · Space play/pause · R reset · S slow-mo · D demo · G heat view · C rigs · double-click a wheel for its motor</div>
+  <div id="hint"><span class="key"><kbd>DRAG</kbd> place</span><span class="key"><kbd>WHEEL</kbd> rotate</span><span class="key"><kbd>R-CLICK</kbd> delete</span><span class="key"><kbd>SPACE</kbd> play / pause</span><span class="key"><kbd>1–0</kbd> parts</span><span class="key"><kbd>DBL-CLICK</kbd> motor</span><span id="hint-text">Steel Girder — Rigid beam, welds to neighbours · 20 bolts</span><button id="btn-report" class="mini-btn danger">💥 Wreck Report</button><button id="btn-mute" class="mini-btn">🔊 Sound (M)</button></div>
 </div>
 <script type="module" src="./src/main.js"></script>
 </body>

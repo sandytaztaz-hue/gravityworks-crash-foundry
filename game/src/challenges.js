@@ -15,7 +15,7 @@ function ball(world, x, y, r, mat, color, mass = 4) {
   world.add(b); return b;
 }
 function platform(world, x, y, w) {
-  const b = new Body({ kind: 'box', x, y, w, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig-ground' });
+  const b = new Body({ kind: 'box', x, y, w, h: 24, mass: 0, fixed: true, material: 'ground', color: '#8f887a', label: 'rig-ground' });
   world.add(b); return b;
 }
 
@@ -49,7 +49,7 @@ export const CHALLENGES = [
     setup(world) {
       platform(world, 200, 600, 360);
       // jump ramp
-      const ramp = box(world, 480, 560, 180, 20, 'steel', '#8d9aa8', 0);
+      const ramp = box(world, 480, 560, 180, 20, 'steel', '#aebfd0', 0);
       ramp.fixed = true; ramp.invMass = 0; ramp.angle = -0.42;
       const rover = box(world, 130, 560, 70, 26, 'steel', '#c0392b', 6);
       rover.data.rover = true;
@@ -78,7 +78,7 @@ export const CHALLENGES = [
       for (let s = 0; s < 9; s++) {
         const y = 640 - s * 26;
         const w = 90 - (s % 2) * 15;
-        const b = box(world, 880 + (s % 2 ? 12 : -12), y, w, 22, s % 2 ? 'wood' : 'steel', s % 2 ? '#b07a3e' : '#8d9aa8', 3);
+        const b = box(world, 880 + (s % 2 ? 12 : -12), y, w, 22, s % 2 ? 'wood' : 'steel', s % 2 ? '#d9a55c' : '#aebfd0', 3);
         b.data.towerBlock = true; b.data.homeX = 880; b.data.homeY = y;
         blocks.push(b);
       }
@@ -99,7 +99,7 @@ export const CHALLENGES = [
     id: 'balloon', title: 'Balloon Lift 500', stars: 0, best: 0,
     blurb: 'Lift the anvil 500 pixels with balloons.',
     setup(world) {
-      const anvil = box(world, 640, 600, 90, 50, 'steel', '#3c414b', 22);
+      const anvil = box(world, 640, 600, 90, 50, 'steel', '#4a5058', 22);
       anvil.data.anvil = true; anvil.data.startY = 600;
       anvil.label = 'anvil';
       for (let i = -1; i <= 1; i++) {
@@ -144,7 +144,7 @@ export const CHALLENGES = [
     setup(world) {
       const dominos = [];
       for (let i = 0; i < 12; i++) {
-        const d = box(world, 300 + i * 62, 626, 12, 66, 'wood', i % 2 ? '#e67e22' : '#b07a3e', 1.5);
+        const d = box(world, 300 + i * 62, 626, 12, 66, 'wood', i % 2 ? '#f7b731' : '#d9a55c', 1.5);
         d.data.domino = true; d.data.tripped = false;
         dominos.push(d);
       }

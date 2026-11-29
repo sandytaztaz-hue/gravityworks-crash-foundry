@@ -4,7 +4,7 @@
 
 # Gravityworks: Crash-Test Foundry
 
-A dense 2D physics sandbox set in a busy foundry yard at sunset. You are the foreman: snap together rockets, wheels, balloons, girders, springs, ropes, magnets, fans, conveyors, TNT and wrecking balls from a 14-part toolbar, weld them into machines, vehicles and towers, then run the custom-built physics simulation and break things for score. Six named Challenge Rigs (Bridge the Gap, Launch the Rover, Topple the Tower, Balloon Lift 500, Protect the Egg, Chain Reaction) each pay up to 3 stars, while the Destruction Score, Chaos Meter and WRECK REPORT track every collapse, blast and second of airtime. A four-person crew — Boss Rivet, Ms. Torque, Gus and Mira — watches from the yard and comments on your disasters, with dust, screen shake, slow-motion, a stress heat view and fully synthesised WebAudio thuds and booms.
+A dense 2D physics sandbox set in a sunlit industrial steel-yard in daylight. You are the foreman: snap together rockets, wheels, balloons, girders, springs, ropes, magnets, fans, conveyors, TNT and wrecking balls from a 14-part toolbar, weld them into machines, vehicles and towers, then run the custom-built physics simulation and break things for score. Six named Challenge Rigs (Bridge the Gap, Launch the Rover, Topple the Tower, Balloon Lift 500, Protect the Egg, Chain Reaction) each pay up to 3 stars, while the Destruction Score, Chaos Meter and WRECK REPORT track every collapse, blast and second of airtime. A four-person crew — Boss Rivet, Ms. Torque, Gus and Mira — watches from the yard and comments on your disasters, with dust, screen shake, slow-motion, a stress heat view and fully synthesised WebAudio thuds and booms.
 
 ## How to run
 

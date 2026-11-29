@@ -91,7 +91,7 @@ export class Effects {
   }
   // tumbling debris chips: small rotating rects in material colours
   debrisBurst(x, y, n = 12) {
-    const cols = ['#8d9aa8', '#b07a3e', '#6b6f78', '#c0392b', '#5a5148'];
+    const cols = ['#aebfd0', '#d9a55c', '#6b6f78', '#d0342c', '#f7c948'];
     for (let i = 0; i < n; i++) {
       const a = this.rng() * Math.PI * 2;
       const s = 90 + this.rng() * 260;

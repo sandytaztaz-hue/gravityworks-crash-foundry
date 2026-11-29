@@ -220,6 +220,7 @@ class Game {
     const hud = document.getElementById('hud');
     if (!hud) return;
     hud.innerHTML =
+      '<div class="hud-box"><span class="hud-label">SHIFT</span><span>09:00</span></div>' +
       '<div class="hud-box"><span class="hud-label">BOLTS</span><span id="hud-bolts">500</span></div>' +
       '<div class="hud-box"><span class="hud-label">SCORE</span><span id="hud-score">0</span></div>' +
       '<div class="hud-box"><span class="hud-label">CHAOS</span><div class="meter"><div id="hud-chaos" class="meter-fill"></div></div></div>' +
@@ -278,10 +279,44 @@ class Game {
     set('hud-broken', this.stats.broken);
     const ch = document.getElementById('hud-chaos');
     if (ch) ch.style.width = Math.round(this.chaos) + '%';
+    this.updateCrewPanel();
+    this.updateObjectives();
     const play = document.getElementById('btn-play');
     if (play) play.textContent = this.running ? '⏸ Pause' : '▶ Play';
     const heat = document.getElementById('btn-heat');
     if (heat) heat.classList.toggle('on', this.heatView);
+  }
+  // Crew mood panel (right): each member's live state follows the yard —
+  // chaos high = cheering and swinging, a wreck in progress = watching.
+  updateCrewPanel() {
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    const wrecking = this.stats.broken > 0 || this.chaos > 40;
+    const testing = this.running && !this.shotMode;
+    set('mood-boss', this.chaos > 60 ? 'CHEERING' : wrecking ? 'SHOUTING' : 'WATCHING');
+    set('mood-gus', this.stats.explosions > 0 ? 'CELEBRATING' : testing ? 'SWINGING' : 'READY');
+    set('mood-mira', this.stats.explosions > 0 ? 'DUCKING' : 'LIFTING');
+    set('mood-torque', this.stats.broken > 5 ? 'WRITING IT UP' : this.chaos > 40 ? 'WORRIED' : 'WATCHING');
+  }
+  // Shift checklist (left): ticks fill in as the player actually does them.
+  updateObjectives() {
+    const mark = (id, done) => { const e = document.getElementById(id); if (e) e.classList.toggle('done', !!done); };
+    mark('obj-tower', this.stats.placed >= 5);
+    mark('obj-snap', this.stats.broken >= 1 || this.world.joints.length > 0);
+    mark('obj-boom', this.stats.explosions >= 1);
+    mark('obj-score', computeScore(this) >= 1000);
+    const h = document.querySelector('#objectives h3');
+    if (h) {
+      const n = ['obj-tower', 'obj-snap', 'obj-boom', 'obj-score'].filter(id => {
+        const e = document.getElementById(id); return e && e.classList.contains('done');
+      }).length;
+      h.innerHTML = 'SHIFT CHECKLIST <b>' + n + '/4</b>';
+    }
+    const fill = document.getElementById('progress-fill');
+    if (fill) fill.style.width = Math.min(100, 15 + this.stats.placed * 6 + this.stats.broken * 3) + '%';
+    const lbl = document.getElementById('progress-label');
+    if (lbl) lbl.textContent = this.stats.explosions > 0 ? 'Shift 1 · wreck phase'
+      : this.stats.placed >= 5 ? 'Shift 1 · test phase'
+      : 'Shift 1 · build phase';
   }
   showReport() {
     const rep = wreckReport(this);
@@ -344,7 +379,7 @@ class Game {
       w = this.world;
       const tower = [];
       for (let s = 0; s < 9; s++) {
-        const b = new Body({ kind: 'box', x: 620 + (rng() - 0.5) * 8, y: 640 - s * 26, w: 110 - (s % 2) * 20, h: 22, material: s % 2 ? 'wood' : 'steel', color: s % 2 ? '#b07a3e' : '#8d9aa8', mass: 3, label: 'rig' });
+        const b = new Body({ kind: 'box', x: 620 + (rng() - 0.5) * 8, y: 640 - s * 26, w: 110 - (s % 2) * 20, h: 22, material: s % 2 ? 'wood' : 'steel', color: s % 2 ? '#d9a55c' : '#aebfd0', mass: 3, label: 'rig' });
         b.data.towerBlock = true;
         b.hp = 5000; b.maxHp = 5000; // demo tower topples, it does not vaporise
         w.add(b); tower.push(b);
@@ -352,7 +387,7 @@ class Game {
       const ball = spawnPart(w, 'wreckball', 700, 490, 0);
       ball.hp = 5000; ball.maxHp = 5000;
       ball.vx = -420;
-      const anvil = new Body({ kind: 'box', x: 880, y: 560, w: 90, h: 50, material: 'steel', color: '#3c414b', mass: 22, label: 'anvil' });
+      const anvil = new Body({ kind: 'box', x: 880, y: 560, w: 90, h: 50, material: 'steel', color: '#4a5058', mass: 22, label: 'anvil' });
       anvil.hp = 5000; anvil.maxHp = 5000;
       w.add(anvil);
       for (let i = -1; i <= 1; i++) {
@@ -382,13 +417,13 @@ class Game {
       // loose wreckage scattered across the yard floor
       const wreck = [[520, 636, 0.5], [560, 644, -0.3], [740, 640, 0.9], [950, 638, -0.6], [1010, 646, 0.2]];
       for (const [wx, wy, wa] of wreck) {
-        const d = new Body({ kind: 'box', x: wx, y: wy, w: 70, h: 12, material: 'wood', color: '#b07a3e', mass: 2, label: 'rig' });
+        const d = new Body({ kind: 'box', x: wx, y: wy, w: 70, h: 12, material: 'wood', color: '#d9a55c', mass: 2, label: 'rig' });
         d.angle = wa; d.hp = 5000; d.maxHp = 5000; w.add(d);
       }
-      this.crewPose = { 'Boss Rivet': 'cheer', 'Gus': 'cheer', 'Ms. Torque': 'flinch', 'Mira': 'point' };
-      this.shotTitle = { text: 'WRECK!', sub: 'CHAIN REACTION x3  ·  +4200', color: '#ff5a3c' };
+      this.crewPose = { 'Boss Rivet': 'cheer', 'Gus': 'swing', 'Ms. Torque': 'flinch', 'Mira': 'point' };
+      this.shotTitle = { text: 'WRECK!', sub: 'CHAIN REACTION x3  ·  +4200', color: '#d0342c' };
       this.say('Full yard, full chaos — welcome to Gravityworks.', 'Boss Rivet');
-      this.stats.broken = 14; this.stats.explosions = 3; this.stats.maxAirtime = 2.4; this.stats.biggestBlast = 180; this.stats.topples = 7;
+      this.stats.placed = 12; this.stats.broken = 14; this.stats.explosions = 3; this.stats.maxAirtime = 2.4; this.stats.biggestBlast = 180; this.stats.topples = 7;
       this.chaos = 82;
     } else if (n === 2) {
       // BRIDGE: a real arched bridge spans the gorge between two visible
@@ -399,8 +434,8 @@ class Game {
       // deck to the cliff tops. Strong welds: this is a photo, not a collapse.
       this.resetYard();
       w = this.world;
-      const left = new Body({ kind: 'box', x: 220, y: 560, w: 360, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig' });
-      const right = new Body({ kind: 'box', x: 1060, y: 560, w: 360, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig' });
+      const left = new Body({ kind: 'box', x: 220, y: 560, w: 360, h: 24, mass: 0, fixed: true, material: 'ground', color: '#8f887a', label: 'rig' });
+      const right = new Body({ kind: 'box', x: 1060, y: 560, w: 360, h: 24, mass: 0, fixed: true, material: 'ground', color: '#8f887a', label: 'rig' });
       w.add(left); w.add(right);
       // shallow upward arch: ends at y 540, crown 16px higher
       let prev = null;
@@ -442,9 +477,10 @@ class Game {
       this.effects.dust(400, 545, 6);
       this.effects.dust(915, 545, 6);
       this.effects.smoke(640, 500, 4);
-      this.crewPose = { 'Ms. Torque': 'point', 'Boss Rivet': 'flinch', 'Gus': 'point', 'Mira': 'idle' };
-      this.shotTitle = { text: 'HOLD… HOLD…', sub: 'BRIDGE UNDER LOAD  ·  BOULDER 480 kg', color: '#ffd166' };
+      this.crewPose = { 'Ms. Torque': 'point', 'Boss Rivet': 'flinch', 'Gus': 'swing', 'Mira': 'idle' };
+      this.shotTitle = { text: 'HOLD… HOLD…', sub: 'BRIDGE UNDER LOAD  ·  BOULDER 480 kg', color: '#1d2f4a' };
       this.say('The bridge is holding... mostly. Hold your breath.', 'Ms. Torque');
+      this.stats.placed = 8;
       this.chaos = 46;
     } else if (n === 3) {
       // TOOLBAR: half-built crane + snap preview ghost, toolbar open.
@@ -477,8 +513,8 @@ class Game {
       this.effects.sparks(620, 330, 10);
       this.effects.weldFlash(620, 330);
       this.effects.dust(420, 620, 4);
-      this.crewPose = { 'Gus': 'point', 'Mira': 'point', 'Boss Rivet': 'idle', 'Ms. Torque': 'idle' };
-      this.shotTitle = { text: 'BUILD IT RIGHT', sub: 'GHOST PREVIEW  ·  WELD x2  ·  SNAP TO GRID', color: '#7dd8ff' };
+      this.crewPose = { 'Gus': 'swing', 'Mira': 'point', 'Boss Rivet': 'idle', 'Ms. Torque': 'idle' };
+      this.shotTitle = { text: 'BUILD IT RIGHT', sub: 'GHOST PREVIEW  ·  WELD x2  ·  SNAP TO GRID', color: '#0f6f5c' };
       this.toolbar.select('girder');
       this.toolbar.angle = 0.35;
       this.mouse = { x: 620, y: 330, inside: true, down: false };
@@ -488,13 +524,14 @@ class Game {
       this.noPauseBanner = true; // no PAUSED overlay on the toolbar shot
       runSteps(10);
       this.say('Snap it to the grid — the ghost shows the weld.', 'Gus');
+      this.stats.placed = 6;
     } else if (n === 4) {
       // WRECK REPORT: stars + score after the tower topples.
       this.resetYard();
       w = this.world;
       const blocks = [];
       for (let s = 0; s < 9; s++) {
-        const b = new Body({ kind: 'box', x: 880 + (s % 2 ? 40 : -40), y: 640 - s * 14, w: 100, h: 22, material: s % 2 ? 'wood' : 'steel', color: s % 2 ? '#b07a3e' : '#8d9aa8', mass: 3, label: 'rig' });
+        const b = new Body({ kind: 'box', x: 880 + (s % 2 ? 40 : -40), y: 640 - s * 14, w: 100, h: 22, material: s % 2 ? 'wood' : 'steel', color: s % 2 ? '#d9a55c' : '#aebfd0', mass: 3, label: 'rig' });
         b.angle = (s % 2 ? 0.5 : -0.4) * (s / 9);
         b.data.towerBlock = true;
         b.hp = 5000; b.maxHp = 5000; // demo tower topples, it does not vaporise
@@ -508,10 +545,10 @@ class Game {
       // floor on BOTH sides of the report, smoke columns rising, a toppled
       // scaffold beam, dust still settling, crew cheering the disaster.
       const debris = [
-        [140, 640, 0.6, 'wood', '#b07a3e', 90], [220, 648, -0.4, 'steel', '#8d9aa8', 100],
-        [300, 636, 0.9, 'wood', '#b07a3e', 80], [1000, 642, -0.7, 'steel', '#8d9aa8', 110],
-        [1090, 650, 0.4, 'wood', '#b07a3e', 90], [1180, 638, -0.5, 'steel', '#8d9aa8', 80],
-        [60, 652, 0.2, 'wood', '#b07a3e', 70],
+        [140, 640, 0.6, 'wood', '#d9a55c', 90], [220, 648, -0.4, 'steel', '#aebfd0', 100],
+        [300, 636, 0.9, 'wood', '#d9a55c', 80], [1000, 642, -0.7, 'steel', '#aebfd0', 110],
+        [1090, 650, 0.4, 'wood', '#d9a55c', 90], [1180, 638, -0.5, 'steel', '#aebfd0', 80],
+        [60, 652, 0.2, 'wood', '#d9a55c', 70],
       ];
       for (const [dx, dy, da, mat, col, dw] of debris) {
         const d = new Body({ kind: 'box', x: dx, y: dy, w: dw, h: 14, material: mat, color: col, mass: 2, label: 'rig' });

@@ -44,8 +44,8 @@ export class Toolbar {
       b.classList.toggle('sel', b.dataset.id === id);
     }
     const def = partById(id);
-    const hint = document.getElementById('hint');
-    if (hint) hint.textContent = def.name + ' — ' + def.desc + ' · ' + def.cost + ' bolts · drag to place, wheel rotates, right-click deletes';
+    const hint = document.getElementById('hint-text') || document.getElementById('hint');
+    if (hint) hint.textContent = def.name + ' — ' + def.desc + ' · ' + def.cost + ' bolts';
   }
   rotate(dir) {
     this.angle += dir * Math.PI / 12;
