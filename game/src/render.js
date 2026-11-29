@@ -1,51 +1,58 @@
 // GRAVITYWORKS — render.js
-// Canvas renderer: daylight steel-yard backdrop (blue sky, cream light,
-// sun, clouds, skyline, safety-yellow cranes), textured materials
+// Canvas renderer: floodlit night-yard backdrop (ink-teal sky, moon,
+// lamp pools, dark skyline, gunmetal cranes), textured materials
 // (brushed steel, wood grain, glass glare), rivets, the named crew with
 // speech bubbles, snap grid, ghost preview, rocket trajectory, stress heat
-// view, HUD panels and the WRECK REPORT overlay. Everything is drawn code —
-// no images, no external assets.
+// view, HUD panels and the WRECK REPORT overlay — everything drawn in code,
+// no images and no external assets.
 import { ghostInfo, rocketTrajectory } from './tools.js';
 import { shakeOffset } from './effects.js';
 
 export const CREW = [
-  { name: 'Boss Rivet', role: 'Foreman', x: 90, y: 606, color: '#f7c948', hat: '#d0342c', tip: 'Weld it twice, test it once!' },
-  { name: 'Ms. Torque', role: 'Inspector', x: 1180, y: 606, color: '#2f4a8f', hat: '#fff8e6', tip: 'That joint is over-stressed. Fix it.' },
-  { name: 'Gus', role: 'Riveter', x: 1050, y: 606, color: '#1f9d7a', hat: '#f7c948', tip: 'Gus loves a good collapse!' },
-  { name: 'Mira', role: 'Crane Operator', x: 382, y: 272, color: '#d0342c', hat: '#f7c948', tip: 'Crane is ready when you are.' },
+  { name: 'Boss Rivet', role: 'Foreman', x: 90, y: 606, color: '#ffb020', hat: '#d0342c', tip: 'Weld it twice, test it once!' },
+  { name: 'Ms. Torque', role: 'Inspector', x: 1180, y: 606, color: '#4a6a8f', hat: '#ffe9c4', tip: 'That joint is over-stressed. Fix it.' },
+  { name: 'Gus', role: 'Riveter', x: 1050, y: 606, color: '#2fa8a0', hat: '#ffb020', tip: 'Gus loves a good collapse!' },
+  { name: 'Mira', role: 'Crane Operator', x: 382, y: 272, color: '#ff5a3c', hat: '#ffb020', tip: 'Crane is ready when you are.' },
 ];
 
 export function drawBackdrop(ctx, W, H, t) {
-  // DAYLIGHT STEEL-YARD: pale sky-blue melting into warm cream, a high
-  // morning sun, white clouds, a distant skyline and safety-yellow cranes.
-  // No purple, no sunset gradient anywhere in this yard.
+  // FLOODLIT NIGHT YARD: ink-teal sky over a warm horizon glow, a low
+  // moon, lamp pools on the asphalt, dark skyline and gunmetal cranes.
+  // No daylight, no cream, no sunset anywhere in this yard.
   const sky = ctx.createLinearGradient(0, 0, 0, 600);
-  sky.addColorStop(0, '#a8d8ef');
-  sky.addColorStop(0.55, '#cfeaf7');
-  sky.addColorStop(0.85, '#fdf3d0');
-  sky.addColorStop(1, '#fdeec0');
+  sky.addColorStop(0, '#0b2233');
+  sky.addColorStop(0.5, '#12394b');
+  sky.addColorStop(0.82, '#1a5560');
+  sky.addColorStop(1, '#2a6a5c');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
-  // high morning sun with soft rays
-  const sun = ctx.createRadialGradient(1050, 130, 10, 1050, 130, 190);
-  sun.addColorStop(0, 'rgba(255,246,200,0.95)');
-  sun.addColorStop(0.4, 'rgba(255,236,150,0.45)');
-  sun.addColorStop(1, 'rgba(255,236,150,0)');
-  ctx.fillStyle = sun;
-  ctx.fillRect(860, -60, 380, 380);
-  ctx.fillStyle = '#fff3b0';
-  ctx.beginPath(); ctx.arc(1050, 130, 44, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,243,176,0.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
-  for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4 + 0.3;
-    ctx.beginPath();
-    ctx.moveTo(1050 + Math.cos(a) * 56, 130 + Math.sin(a) * 56);
-    ctx.lineTo(1050 + Math.cos(a) * 72, 130 + Math.sin(a) * 72);
-    ctx.stroke();
+  // warm horizon glow where the yard lamps hit the haze
+  const glow = ctx.createLinearGradient(0, 440, 0, 610);
+  glow.addColorStop(0, 'rgba(255,170,60,0)');
+  glow.addColorStop(1, 'rgba(255,170,60,0.32)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 440, W, 170);
+  // stars in a fixed pattern
+  ctx.fillStyle = 'rgba(220,240,245,0.9)';
+  for (let i = 0; i < 42; i++) {
+    const sx = (i * 173 + 41) % 1280;
+    const sy = (i * 67 + 19) % 250;
+    ctx.beginPath(); ctx.arc(sx, sy, i % 5 === 0 ? 2 : 1, 0, 7); ctx.fill();
   }
-  // fat white clouds
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
-  for (const [cx, cy, s] of [[180, 90, 1], [430, 60, 0.8], [700, 110, 1.1], [150, 210, 0.7], [880, 60, 0.7], [1180, 240, 0.8]]) {
+  // low moon with a cool halo, clear of the toolbar and the crew panel
+  const halo = ctx.createRadialGradient(935, 205, 12, 935, 205, 150);
+  halo.addColorStop(0, 'rgba(244,234,208,0.28)');
+  halo.addColorStop(1, 'rgba(244,234,208,0)');
+  ctx.fillStyle = halo;
+  ctx.fillRect(785, 55, 300, 300);
+  ctx.fillStyle = '#f4ead0';
+  ctx.beginPath(); ctx.arc(935, 205, 34, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(180,170,140,0.5)';
+  ctx.beginPath(); ctx.arc(922, 196, 6, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(947, 216, 4, 0, 7); ctx.fill();
+  // thin night clouds, darker than the sky
+  ctx.fillStyle = 'rgba(6,20,30,0.55)';
+  for (const [cx, cy, s] of [[140, 80, 1.1], [420, 130, 0.9], [760, 70, 1], [240, 190, 0.7], [980, 150, 0.8], [1120, 60, 0.9]]) {
     ctx.beginPath();
     ctx.arc(cx, cy, 22 * s, 0, 7);
     ctx.arc(cx + 24 * s, cy - 8 * s, 18 * s, 0, 7);
@@ -53,84 +60,86 @@ export function drawBackdrop(ctx, W, H, t) {
     ctx.arc(cx + 24 * s, cy + 8 * s, 18 * s, 0, 7);
     ctx.fill();
   }
-  // birds
-  ctx.strokeStyle = '#1d2f4a'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  for (const [bx, by, bs] of [[300, 150, 1], [340, 132, 0.8], [760, 80, 0.9], [950, 200, 0.7]]) {
-    ctx.beginPath();
-    ctx.moveTo(bx - 8 * bs, by); ctx.quadraticCurveTo(bx - 3 * bs, by - 6 * bs, bx, by);
-    ctx.quadraticCurveTo(bx + 3 * bs, by - 6 * bs, bx + 8 * bs, by);
-    ctx.stroke();
-  }
-  // distant skyline: pale blue-grey blocks with lit windows
-  ctx.fillStyle = '#9db8cc';
-  for (const [bx, by, bw, bh] of [[40, 470, 70, 130], [130, 500, 56, 100], [560, 490, 80, 110], [920, 500, 64, 100], [1210, 480, 60, 120]]) {
+  // distant skyline: dark blocks, only some windows lit amber
+  ctx.fillStyle = '#102a3a';
+  for (const [bx, by, bw, bh] of [[30, 480, 64, 120], [120, 505, 60, 95], [570, 495, 76, 105], [930, 505, 60, 95], [1200, 485, 66, 115]]) {
     ctx.fillRect(bx, by, bw, bh);
   }
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  for (const [bx, by, bw, bh] of [[40, 470, 70, 130], [130, 500, 56, 100], [560, 490, 80, 110], [920, 500, 64, 100], [1210, 480, 60, 120]]) {
+  ctx.fillStyle = 'rgba(255,196,107,0.85)';
+  for (const [bx, by, bw, bh] of [[30, 480, 64, 120], [120, 505, 60, 95], [570, 495, 76, 105], [930, 505, 60, 95], [1200, 485, 66, 115]]) {
     for (let wy = by + 12; wy < by + bh - 8; wy += 22) {
-      for (let wx = bx + 10; wx < bx + bw - 10; wx += 20) ctx.fillRect(wx, wy, 9, 12);
+      for (let wx = bx + 10; wx < bx + bw - 10; wx += 20) {
+        if ((wx + wy) % 3 === 0) ctx.fillRect(wx, wy, 9, 12);
+      }
     }
   }
-  // safety-yellow tower crane, mid-yard left, with a hanging hook line
-  ctx.fillStyle = '#f7c948';
-  ctx.strokeStyle = '#1d2f4a'; ctx.lineWidth = 2;
+  // lamp pools on the asphalt where the floodlights land
+  ctx.fillStyle = 'rgba(255,190,80,0.20)';
+  ctx.beginPath(); ctx.ellipse(420, 645, 150, 18, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(880, 645, 150, 18, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,190,80,0.10)';
+  ctx.beginPath(); ctx.ellipse(640, 650, 220, 20, 0, 0, 7); ctx.fill();
+  // gunmetal tower crane, mid-yard left, with a hanging hook line
+  ctx.fillStyle = '#4a6a7a';
+  ctx.strokeStyle = '#0a141b'; ctx.lineWidth = 2;
   ctx.fillRect(150, 180, 16, 420);
   ctx.strokeRect(150, 180, 16, 420);
   ctx.fillRect(150, 180, 270, 14);
   ctx.strokeRect(150, 180, 270, 14);
+  ctx.fillStyle = '#ffb020';
+  ctx.fillRect(150, 180, 270, 3);
   ctx.fillRect(150, 180, 14, 60);
-  ctx.fillStyle = '#d0342c';
+  ctx.fillStyle = '#b04a2e';
   ctx.fillRect(360, 194, 46, 30);
-  ctx.strokeStyle = '#1d2f4a'; ctx.strokeRect(360, 194, 46, 30);
-  ctx.fillStyle = '#f7c948';
-  ctx.fillRect(120, 330, 60, 10);
-  ctx.strokeStyle = '#1d2f4a'; ctx.lineWidth = 2;
+  ctx.strokeStyle = '#0a141b'; ctx.strokeRect(360, 194, 46, 30);
+  ctx.fillStyle = '#ffb020';
+  ctx.fillRect(400, 176, 18, 6);
+  ctx.strokeStyle = '#0a141b'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(382, 194);
   for (let y = 194; y < 252; y += 8) { ctx.lineTo(382 + ((y / 8) % 2 ? 3 : -3), y); }
   ctx.stroke();
-  ctx.fillStyle = '#1d2f4a';
+  ctx.fillStyle = '#0a141b';
   ctx.beginPath(); ctx.arc(382, 262, 7, 0, 7); ctx.fill();
-  // second crane, far right, smaller and paler (distance haze)
-  ctx.fillStyle = '#f2d06b';
+  // second crane, far right, smaller and darker (distance haze)
+  ctx.fillStyle = '#2c3f4d';
   ctx.fillRect(1120, 300, 12, 300);
   ctx.fillRect(1120, 300, 150, 10);
-  ctx.fillStyle = '#d0342c';
+  ctx.fillStyle = '#ffb020';
   ctx.beginPath(); ctx.arc(1127, 296, 4, 0, 7); ctx.fill();
-  // scaffold frames in daylight steel blue
-  ctx.fillStyle = '#7d9bb5';
+  // scaffold frames in dark teal steel
+  ctx.fillStyle = '#35606e';
   for (const sx of [300, 520, 700]) {
     ctx.fillRect(sx, 380, 8, 220);
     ctx.fillRect(sx + 90, 380, 8, 220);
     for (let y = 400; y < 600; y += 44) ctx.fillRect(sx, y, 98, 6);
     ctx.beginPath(); ctx.moveTo(sx, 380); ctx.lineTo(sx + 98, 600); ctx.lineTo(sx + 90, 600); ctx.lineTo(sx + 8, 380); ctx.fill();
   }
-  // container stacks + barrels, painted steel blue and safety red
-  ctx.fillStyle = '#2f4a8f';
+  // container stacks + barrels, deep teal and rust at night
+  ctx.fillStyle = '#1d6a72';
   ctx.fillRect(1010, 520, 120, 40); ctx.fillRect(1030, 480, 100, 40);
-  ctx.fillStyle = '#d0342c';
+  ctx.fillStyle = '#a04a2a';
   ctx.fillRect(1160, 540, 60, 60);
-  ctx.fillStyle = '#f7c948';
+  ctx.fillStyle = '#c98a2e';
   for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(1150 + i * 26, 585, 11, 0, 7); ctx.fill(); }
-  // blinking beacons (warm dots read as lights)
-  ctx.fillStyle = '#d0342c';
-  ctx.beginPath(); ctx.arc(157, 176, 4, 0, 7); ctx.fill();
-  ctx.fillStyle = '#f7c948';
-  ctx.beginPath(); ctx.arc(410, 176, 3, 0, 7); ctx.fill();
-  // GROUND: concrete slab with a grass strip at the back, expansion joints
-  ctx.fillStyle = '#7fae62';
+  // beacons on the crane tops (red + amber dots read as lights)
+  ctx.fillStyle = '#e8542f';
+  ctx.beginPath(); ctx.arc(158, 174, 4, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffb020';
+  ctx.beginPath(); ctx.arc(412, 174, 3, 0, 7); ctx.fill();
+  // GROUND: dark asphalt with a moss kerb strip at the back, expansion joints
+  ctx.fillStyle = '#1d3a2a';
   ctx.fillRect(0, 600, W, 14);
-  ctx.fillStyle = '#6a9a52';
+  ctx.fillStyle = '#2c4a38';
   for (let x = 20; x < W; x += 90) { ctx.beginPath(); ctx.arc(x, 607, 3, 0, 7); ctx.fill(); }
   const g = ctx.createLinearGradient(0, 614, 0, H);
-  g.addColorStop(0, '#cfc9b8'); g.addColorStop(1, '#b3ac99');
+  g.addColorStop(0, '#2c3840'); g.addColorStop(1, '#1b2329');
   ctx.fillStyle = g;
   ctx.fillRect(0, 614, W, H - 614);
-  ctx.strokeStyle = 'rgba(29,47,74,0.25)'; ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 2;
   for (const x of [320, 640, 960]) { ctx.beginPath(); ctx.moveTo(x, 614); ctx.lineTo(x, H); ctx.stroke(); }
-  // hazard stripe along the concrete edge, below the crew name tags
+  // hazard stripe along the asphalt edge, below the crew name tags
   for (let x = 0; x < W; x += 48) {
-    ctx.fillStyle = (x / 48) % 2 === 0 ? '#f7c948' : '#1d2f4a';
+    ctx.fillStyle = (x / 48) % 2 === 0 ? '#ffb020' : '#0b1418';
     ctx.save();
     ctx.beginPath(); ctx.rect(x, 644, 48, 10); ctx.clip();
     ctx.translate(x + 24, 649);
@@ -138,36 +147,37 @@ export function drawBackdrop(ctx, W, H, t) {
     ctx.fillRect(-30, -8, 60, 10);
     ctx.restore();
   }
-  // ground clutter: oil stains, sky-blue puddles, scattered bolts, cones, tools
-  ctx.fillStyle = 'rgba(29,47,74,0.22)';
+  // ground clutter: oil stains, lamp-lit puddles, scattered bolts, cones, tools
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.beginPath(); ctx.ellipse(240, 688, 46, 7, 0, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.ellipse(900, 700, 60, 8, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(168,216,239,0.85)';
+  ctx.fillStyle = 'rgba(255,190,80,0.22)';
   ctx.beginPath(); ctx.ellipse(470, 692, 70, 9, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(80,200,210,0.16)';
   ctx.beginPath(); ctx.ellipse(1150, 672, 34, 6, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255,220,150,0.5)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.ellipse(470, 692, 52, 6, 0, 0, 7); ctx.stroke();
-  ctx.fillStyle = '#8a94a0';
+  ctx.fillStyle = '#7d8a96';
   for (const [bx, by] of [[180, 652], [205, 664], [640, 660], [668, 648], [1010, 656], [60, 700], [1220, 700]]) {
     ctx.beginPath(); ctx.arc(bx, by, 2.5, 0, 7); ctx.fill();
   }
-  // traffic cones + a toolbox + a coiled rope on the concrete — kept clear
+  // traffic cones + a toolbox + a coiled rope on the asphalt — kept clear
   // of the crew name tags at x 35..145, 1000..1100 and 1130..1230
-  for (const cx of [220, 900, 1262]) {
-    ctx.fillStyle = '#d0342c';
+  for (const cx of [230, 890, 1252]) {
+    ctx.fillStyle = '#e8542f';
     ctx.beginPath(); ctx.moveTo(cx - 10, 660); ctx.lineTo(cx, 636); ctx.lineTo(cx + 10, 660); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#1d2f4a'; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.fillStyle = '#fff8e6'; ctx.fillRect(cx - 7, 648, 14, 5);
-    ctx.fillStyle = '#d0342c'; ctx.fillRect(cx - 14, 660, 28, 5);
+    ctx.strokeStyle = '#0a141b'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#ffe9c4'; ctx.fillRect(cx - 7, 648, 14, 5);
+    ctx.fillStyle = '#e8542f'; ctx.fillRect(cx - 14, 660, 28, 5);
   }
-  ctx.fillStyle = '#2f4a8f';
-  ctx.fillRect(330, 648, 34, 16);
-  ctx.strokeStyle = '#1d2f4a'; ctx.lineWidth = 1.5; ctx.strokeRect(330, 648, 34, 16);
-  ctx.fillStyle = '#f7c948'; ctx.fillRect(344, 642, 6, 6);
-  ctx.strokeStyle = '#8a6d3b'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(860, 668, 12, 0, 7); ctx.stroke();
-  ctx.beginPath(); ctx.arc(860, 668, 7, 0, 7); ctx.stroke();
-  // warning signs are drawn in renderFrame, AFTER the bodies, so falling
+  ctx.fillStyle = '#14555e';
+  ctx.fillRect(336, 650, 32, 15);
+  ctx.strokeStyle = '#0a141b'; ctx.lineWidth = 1.5; ctx.strokeRect(336, 650, 32, 15);
+  ctx.fillStyle = '#ffb020'; ctx.fillRect(348, 644, 6, 6);
+  ctx.strokeStyle = '#c9a86a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(850, 670, 12, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.arc(850, 670, 7, 0, 7); ctx.stroke();
+  // warning signs are painted in renderFrame, AFTER the bodies, so falling
   // debris can never cover the text (see drawSign calls there)
 }
 
@@ -626,8 +636,8 @@ export function renderFrame(ctx, game) {
   ctx.save();
   ctx.translate(off.x, off.y);
   drawBackdrop(ctx, W, H, game.world.time);
-  // snap grid (faint navy on the daylight sky)
-  ctx.strokeStyle = 'rgba(29,47,74,0.08)'; ctx.lineWidth = 1;
+  // snap grid (faint pale cyan on the night sky)
+  ctx.strokeStyle = 'rgba(150,220,235,0.09)'; ctx.lineWidth = 1;
   ctx.beginPath();
   for (let x = 0; x <= W; x += 20) { ctx.moveTo(x, 0); ctx.lineTo(x, 600); }
   for (let y = 0; y <= 600; y += 20) { ctx.moveTo(0, y); ctx.lineTo(W, y); }

@@ -4,7 +4,7 @@
 
 # Gravityworks: Crash-Test Foundry
 
-A dense 2D physics sandbox set in a sunlit industrial steel-yard in daylight. You are the foreman: snap together rockets, wheels, balloons, girders, springs, ropes, magnets, fans, conveyors, TNT and wrecking balls from a 14-part toolbar, weld them into machines, vehicles and towers, then run the custom-built physics simulation and break things for score. Six named Challenge Rigs (Bridge the Gap, Launch the Rover, Topple the Tower, Balloon Lift 500, Protect the Egg, Chain Reaction) each pay up to 3 stars, while the Destruction Score, Chaos Meter and WRECK REPORT track every collapse, blast and second of airtime. A four-person crew — Boss Rivet, Ms. Torque, Gus and Mira — watches from the yard and comments on your disasters, with dust, screen shake, slow-motion, a stress heat view and fully synthesised WebAudio thuds and booms.
+A dense 2D physics sandbox set in a floodlit industrial steel-yard at night. You are the foreman: snap together rockets, wheels, balloons, girders, springs, ropes, magnets, fans, conveyors, TNT and wrecking balls from a 14-part toolbar, weld them into machines, vehicles and towers, then run the custom-built physics simulation and break things for score. Six named Challenge Rigs (Bridge the Gap, Launch the Rover, Topple the Tower, Balloon Lift 500, Protect the Egg, Chain Reaction) each pay up to 3 stars, while the Destruction Score, Chaos Meter and WRECK REPORT track every collapse, blast and second of airtime. A four-person crew — Boss Rivet, Ms. Torque, Gus and Mira — watches from the yard and comments on your disasters, with dust, screen shake, slow-motion, a stress heat view and fully synthesised WebAudio thuds and booms.
 
 ## How to run
 
@@ -34,9 +34,10 @@ No build step, no dependencies, no network loads — vanilla JS, canvas 2D, and 
 - `game/src/tools.js` — toolbar UI, drag/rotate/delete/snap/weld, ghost preview
 - `game/src/challenges.js` — the 6 Challenge Rigs, stars, scoring, Wreck Report data
 - `game/src/effects.js` — particles, dust, explosion, shake, WebAudio synth
-- `game/src/render.js` — canvas renderer, materials, backdrop, crew
+- `game/src/render.js` — canvas renderer, materials, floodlit night backdrop, crew
 - `game/src/input.js` — mouse + keyboard
-- `game/src/main.js` — game loop, UI wiring, `?shot=` demo scenes, Wreck Report
+- `game/src/main.js` — game loop, UI wiring, Wreck Report
+- `game/src/stages-night.js` — the four `?shot=` night-yard demo scenes (bridge collapse, rover launch, balloon lift, container wreck)
 - `main.ts` — make.fun entrypoint: copies `game/` + `screenshots/` and writes `dossier.json`
 - `screenshots/` — the four demo shots (cover, bridge, toolbar, wreck report), 1280×720 JPEG
 
