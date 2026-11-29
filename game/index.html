@@ -33,27 +33,27 @@
   .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4fc3a1, #f5c542, #e5484d); }
   #bubble-log { position: absolute; top: 108px; right: 10px; width: 270px; z-index: 10; font-size: 12px; }
   #bubble-log div { background: rgba(0,0,0,0.6); border-left: 3px solid #f5c542; padding: 5px 8px; margin-bottom: 4px; border-radius: 4px; }
-  #toolbar { position: absolute; top: 84px; left: 10px; right: 10px; z-index: 10;
-    display: grid; grid-template-columns: repeat(14, 1fr); gap: 5px;
-    background: rgba(0,0,0,0.5); border-radius: 8px; padding: 5px; }
-  .tool { background: #2b2440; border: 2px solid #4a3d6b; border-radius: 8px; padding: 3px 2px; cursor: pointer; color: #f5f0dc; text-align: center; }
+  #toolbar { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); width: 1240px; z-index: 10;
+    display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px;
+    background: rgba(0,0,0,0.5); border-radius: 8px; padding: 4px; }
+  .tool { position: relative; background: #2b2440; border: 2px solid #4a3d6b; border-radius: 8px; padding: 2px 2px; cursor: pointer; color: #f5f0dc; text-align: center; min-width: 0; overflow: hidden; }
   .tool:hover { border-color: #f5c542; }
   .tool.sel { border-color: #f5c542; background: #4a3d1e; box-shadow: 0 0 10px rgba(245,197,66,0.5); }
-  .tool canvas { display: block; margin: 0 auto; width: 34px; height: 34px; }
+  .tool canvas { display: block; margin: 0 auto; width: 30px; height: 30px; }
   .tname { display: block; font-size: 9px; font-weight: bold; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tcost { font-size: 10px; color: #f5c542; }
-  .tkey { float: right; font-size: 9px; color: #888; background: #1a1426; border-radius: 3px; padding: 0 4px; }
-  #challenges { position: absolute; right: 10px; top: 330px; width: 288px; z-index: 10;
-    background: rgba(36,29,56,0.88); border: 2px solid #4a3d6b; border-radius: 8px; padding: 8px; max-height: 260px; overflow-y: auto; }
-  #challenges h3 { color: #f5c542; font-size: 13px; letter-spacing: 2px; margin-bottom: 6px; }
-  .ch-row { display: flex; justify-content: space-between; gap: 6px; width: 100%; background: #2b2440; color: #f5f0dc; border: 1px solid #4a3d6b; border-radius: 6px; padding: 6px 7px; margin-bottom: 4px; cursor: pointer; font-size: 12px; text-align: left; }
+  .tkey { position: absolute; top: 2px; right: 3px; font-size: 9px; color: #888; background: #1a1426; border-radius: 3px; padding: 0 4px; }
+  #challenges { position: absolute; right: 10px; top: 318px; width: 288px; z-index: 10;
+    background: rgba(36,29,56,0.88); border: 2px solid #4a3d6b; border-radius: 8px; padding: 8px; max-height: 272px; overflow-y: auto; }
+  #challenges h3 { color: #f5c542; font-size: 13px; letter-spacing: 2px; margin-bottom: 4px; }
+  .ch-row { display: flex; justify-content: space-between; gap: 6px; width: 100%; background: #2b2440; color: #f5f0dc; border: 1px solid #4a3d6b; border-radius: 6px; padding: 5px 7px; margin-bottom: 3px; cursor: pointer; font-size: 12px; text-align: left; }
   .ch-row:hover { border-color: #f5c542; }
   .ch-stars { color: #f5c542; }
   .ch-best { color: #888; font-size: 11px; }
-  .ch-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .ch-progress-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
   .ch-progress { flex: 1; height: 12px; background: #1a1426; border-radius: 6px; overflow: hidden; }
   #ch-progress { height: 100%; width: 0%; background: #4fc3a1; }
-  .ch-current { font-size: 11px; color: #cbb98f; margin-top: 6px; line-height: 1.4; }
+  .ch-current { font-size: 11px; color: #cbb98f; margin-top: 4px; line-height: 1.35; }
   #hint { position: absolute; bottom: 8px; left: 10px; right: 10px; z-index: 10; text-align: center;
     font-size: 12px; color: #e8dcc0; background: rgba(0,0,0,0.55); border-radius: 6px; padding: 6px 10px; }
   #report { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 560px; background: #241d38; border: 3px solid #f5c542; border-radius: 12px; padding: 22px; z-index: 20; box-shadow: 0 0 60px rgba(0,0,0,0.8); }

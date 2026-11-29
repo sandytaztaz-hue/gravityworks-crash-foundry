@@ -241,7 +241,9 @@ class Game {
       el.appendChild(row);
     });
     const prog = document.createElement('div');
+    prog.id = 'ch-progress-wrap';
     prog.className = 'ch-progress-wrap';
+    prog.style.display = 'none'; // no active rig in free play: no bar, no 0%
     prog.innerHTML = '<div class="ch-progress"><div id="ch-progress"></div></div><span id="ch-progress-label">0%</span>';
     el.appendChild(prog);
     const cur = document.createElement('div');
@@ -253,8 +255,10 @@ class Game {
   updateChallengePanel() {
     const cur = document.getElementById('ch-current');
     if (cur) cur.textContent = this.activeChallenge
-      ? 'ACTIVE: ' + this.activeChallenge.title + ' — ' + this.activeChallenge.blurb
+      ? 'ACTIVE: ' + this.activeChallenge.title
       : 'Free play — pick a rig above, or press C to cycle.';
+    const pw = document.getElementById('ch-progress-wrap');
+    if (pw) pw.style.display = this.activeChallenge ? '' : 'none';
     const el = document.getElementById('challenges');
     if (el) {
       const rows = el.querySelectorAll('.ch-row');
@@ -366,38 +370,43 @@ class Game {
       this.stats.broken = 14; this.stats.explosions = 3; this.stats.maxAirtime = 2.4; this.stats.biggestBlast = 180; this.stats.topples = 7;
       this.chaos = 82;
     } else if (n === 2) {
-      // BRIDGE: the bridge buckling under the boulder with the rover crossing.
+      // BRIDGE: a real arched bridge spans the gorge between two visible
+      // cliff platforms, the boulder sits on it mid-sag, the rover crosses.
+      // Planks are edge-to-edge (110 wide, 110 spacing) with welds anchored
+      // at the plank EDGES (ax=+55 / bx=-55) so the joints hold the arch
+      // instead of yanking the plank centres together; end welds anchor the
+      // deck to the cliff tops. Strong welds: this is a photo, not a collapse.
       this.resetYard();
       w = this.world;
-      const left = new Body({ kind: 'box', x: 180, y: 560, w: 320, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig-ground' });
-      const right = new Body({ kind: 'box', x: 1100, y: 560, w: 320, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig-ground' });
+      const left = new Body({ kind: 'box', x: 220, y: 560, w: 360, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig' });
+      const right = new Body({ kind: 'box', x: 1060, y: 560, w: 360, h: 24, mass: 0, fixed: true, material: 'ground', color: '#6b5a44', label: 'rig' });
       w.add(left); w.add(right);
-      // sagging plank bridge across the gorge, pinned to both platforms
+      // shallow upward arch: ends at y 540, crown 16px higher
       let prev = null;
       const bridgePlanks = [];
-      for (let i = 0; i < 9; i++) {
-        const p = spawnPart(w, 'plank', 340 + i * 75, 560 + Math.sin(i / 8 * Math.PI) * 30, 0);
-        p.angle = (i - 4) * 0.04;
-        p.hp = 500; p.maxHp = 500; // demo bridge sags, it does not vaporise
-        if (prev) w.addJoint(new Joint('weld', prev, p, { stiffness: 0.5, breakAt: 200 }));
+      for (let i = 0; i < 6; i++) {
+        const y = 540 - 16 * Math.sin(i / 5 * Math.PI);
+        const p = spawnPart(w, 'plank', 365 + i * 110, y, (i - 2.5) * 0.06);
+        p.hp = 5000; p.maxHp = 5000; // demo bridge sags, it does not vaporise
+        if (prev) w.addJoint(new Joint('weld', prev, p, { ax: 55, ay: 0, bx: -55, by: 0, stiffness: 0.9, breakAt: 999 }));
         bridgePlanks.push(p);
         prev = p;
       }
-      w.addJoint(new Joint('weld', left, bridgePlanks[0], { ax: 160, ay: 0, bx: 0, by: 0, stiffness: 0.8, breakAt: 999 }));
-      w.addJoint(new Joint('weld', right, bridgePlanks[8], { ax: -160, ay: 0, bx: 0, by: 0, stiffness: 0.8, breakAt: 999 }));
-      const boulder = spawnPart(w, 'boulder', 620, 500, 0);
-      boulder.vy = 60;
-      const rover = new Body({ kind: 'box', x: 480, y: 520, w: 70, h: 26, material: 'steel', color: '#c0392b', mass: 6, label: 'rig' });
+      w.addJoint(new Joint('weld', left, bridgePlanks[0], { ax: 90, ay: -12, bx: -55, by: 0, stiffness: 0.9, breakAt: 999 }));
+      w.addJoint(new Joint('weld', right, bridgePlanks[5], { ax: -140, ay: -12, bx: 55, by: 0, stiffness: 0.9, breakAt: 999 }));
+      const boulder = spawnPart(w, 'boulder', 615, 455, 0);
+      boulder.vy = 30;
+      const rover = new Body({ kind: 'box', x: 470, y: 468, w: 84, h: 30, material: 'steel', color: '#c0392b', mass: 6, label: 'rig' });
       rover.hp = 5000; rover.maxHp = 5000;
       w.add(rover);
-      const rw1 = spawnPart(w, 'wheel', 458, 548, 0);
-      const rw2 = spawnPart(w, 'wheel', 502, 548, 0);
+      const rw1 = spawnPart(w, 'wheel', 448, 505, 0);
+      const rw2 = spawnPart(w, 'wheel', 492, 505, 0);
       rw1.hp = 5000; rw1.maxHp = 5000; rw2.hp = 5000; rw2.maxHp = 5000;
-      w.addJoint(new Joint('revolute', rover, rw1, { ax: -22, ay: 12, bx: 0, by: 0, stiffness: 0.9 }));
-      w.addJoint(new Joint('revolute', rover, rw2, { ax: 22, ay: 12, bx: 0, by: 0, stiffness: 0.9 }));
+      w.addJoint(new Joint('revolute', rover, rw1, { ax: -22, ay: 30, bx: 0, by: 0, stiffness: 0.9 }));
+      w.addJoint(new Joint('revolute', rover, rw2, { ax: 22, ay: 30, bx: 0, by: 0, stiffness: 0.9 }));
       rw1.data.motor = 2.2; rw2.data.motor = 2.2;
-      rover.vx = 150;
-      runSteps(26);
+      rover.vx = 120;
+      runSteps(40);
       this.say('The bridge is holding... mostly. Hold your breath.', 'Ms. Torque');
       this.chaos = 46;
     } else if (n === 3) {

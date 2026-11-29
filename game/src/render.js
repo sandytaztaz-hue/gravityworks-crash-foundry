@@ -65,8 +65,8 @@ export function drawBackdrop(ctx, W, H, t) {
     ctx.restore();
   }
   // warning signs
-  drawSign(ctx, 330, 560, 'DANGER', 'FALLING STEEL');
-  drawSign(ctx, 960, 560, 'CAUTION', 'HOT RIVETS');
+  drawSign(ctx, 330, 490, 'DANGER', 'FALLING STEEL'); // high on the cliff edge, clear of the shot-2 platforms
+  drawSign(ctx, 700, 560, 'CAUTION', 'HOT RIVETS'); // under the bridge, clear of the rigs panel
 }
 
 function drawSign(ctx, x, y, a, b) {
@@ -221,11 +221,12 @@ export function drawCrew(ctx, game) {
   // speech bubble for the current speaker
   if (game.bubble && game.bubbleUntil > performance.now()) {
     const sp = CREW.find(c => c.name === game.bubble.who) || CREW[0];
-    const bx = Math.max(70, Math.min(1210, sp.x - 10));
+    const w = Math.min(300, 14 + game.bubble.text.length * 5.4);
+    // clamp the bubble CENTRE by half its width so the box never leaves the frame
+    const bx = Math.max(w / 2 + 6, Math.min(1280 - w / 2 - 6, sp.x - 10));
     const by = sp.y - 118;
     ctx.fillStyle = '#fff';
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
-    const w = Math.min(300, 14 + game.bubble.text.length * 5.4);
     roundRect(ctx, bx - w / 2, by, w, 34, 8); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(bx - 8, by + 33); ctx.lineTo(bx + 8, by + 33); ctx.lineTo(bx, by + 46); ctx.closePath();
     ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
